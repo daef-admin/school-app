@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Guardando from "@/components/Guardando";
 import {
-  cancelarDia, explicar, fechaLarga, guardarAsistencia, iniciales, verLista,
+  cancelarDia, explicar, fechaLarga, guardarAsistencia, horario, iniciales, verLista,
   type Clase, type Estado, type Estudiante, type Marca, type MisClases, type Periodo,
 } from "@/lib/asistencia";
 
@@ -17,16 +17,11 @@ const ESTADOS: { valor: Estado; texto: string }[] = [
 const MOTIVOS = ["Lluvia o inundación", "Feriado", "Maestro ausente", "Problema en el local", "Otro"];
 
 const contar = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
-const hora = (t: string | null) => {
-  if (!t) return "";
-  const [h, m] = t.split(":").map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
-};
-const nombreClase = (c: Clase) => [c.level + (c.cefr ? ` (${c.cefr})` : ""), c.code, hora(c.time)].filter(Boolean).join(" · ");
+const nombreClase = (c: Clase) => [c.level + (c.cefr ? ` (${c.cefr})` : ""), c.code, horario(c)].filter(Boolean).join(" · ");
 
-type Props = { datos: MisClases; sinGuardar: boolean; setSinGuardar: (v: boolean) => void; puedeSalir: () => boolean };
+type Props = { datos: MisClases; sinGuardar: boolean; setSinGuardar: (v: boolean) => void; puedeSalir: () => boolean; verReporte: (clase: string, fecha: string) => void };
 
-export default function Asistencia({ datos, sinGuardar, setSinGuardar, puedeSalir }: Props) {
+export default function Asistencia({ datos, sinGuardar, setSinGuardar, puedeSalir, verReporte }: Props) {
   const [claseId, setClaseId] = useState(datos.classes[0]?.id ?? "");
   const [fecha, setFecha] = useState(datos.today);
   const [lista, setLista] = useState<Estudiante[] | null>(null);
@@ -140,7 +135,8 @@ export default function Asistencia({ datos, sinGuardar, setSinGuardar, puedeSali
             <p>{nombreClase(clase)} · {fechaLarga(fecha)}</p>
             <p className="fuerte">{hecho === "cancelada" ? `Motivo: ${motivo}` : resumen.join(" · ")}</p>
             <div className="botones">
-              <button className="pill nav" onClick={() => setHecho(null)}>Corregir</button>
+              {hecho === "clase" && <button className="pill nav" onClick={() => verReporte(claseId, fecha)}>Ver reporte</button>}
+              <button className="pill" onClick={() => setHecho(null)}>Corregir</button>
               {datos.classes.filter((c) => c.id !== claseId).map((c) => (
                 <button key={c.id} className="pill" onClick={() => { setHecho(null); setClaseId(c.id); }}>Pasar lista a {c.level}</button>
               ))}

@@ -4,7 +4,7 @@ export type Estado = "present" | "late" | "absent_excused" | "absent_unexcused";
 
 export type Clase = {
   id: string; code: string; level: string; cefr: string | null; subject: string;
-  school: string; room: string | null; time: string | null;
+  school: string; room: string | null; time: string | null; end_time: string | null; teacher: string | null;
 };
 export type Escuela = { id: string; name: string };
 export type MisClases = {
@@ -18,6 +18,8 @@ export type Estudiante = { id: string; code: string; name: string; status: Estad
 export type Lista = {
   status: "held" | "cancelled" | null; cancel_reason: string | null; cancel_notes: string | null; break: Periodo | null; students: Estudiante[];
 };
+export type FilaReporte = { code: string; name: string; present: number; late: number; excused: number; unexcused: number; notes: string | null };
+export type Reporte = { cancelled: number; days: { date: string; attended: number; total: number }[]; students: FilaReporte[] };
 export type Marca = { student: string; status: Estado; notes: string };
 
 async function llamar<T>(funcion: string, datos?: Record<string, unknown>): Promise<T> {
@@ -34,6 +36,9 @@ export const guardarAsistencia = (clase: string, fecha: string, marcas: Marca[])
 export const cancelarDia = (clase: string, fecha: string, motivo: string, detalle: string) =>
   llamar<void>("cancel_class_day", { p_class: clase, p_date: fecha, p_reason: motivo, p_notes: detalle });
 
+export const verReporte = (clase: string, desde: string, hasta: string) =>
+  llamar<Reporte>("attendance_report", { p_class: clase, p_from: desde, p_to: hasta });
+
 export const verCalendario = () => llamar<PeriodoCalendario[]>("school_calendar");
 // Devuelve 0 si se añadió. Si ya había asistencia guardada en esas fechas, devuelve cuántos días y no añade nada hasta confirmar.
 export const agregarPeriodo = (p: Periodo, escuela: string | null, confirmar: boolean) =>
@@ -43,12 +48,39 @@ export const quitarPeriodo = (id: string) => llamar<void>("remove_break", { p_id
 export const fechaLarga = (f: string) =>
   new Date(`${f}T12:00:00`).toLocaleDateString("es-DO", { day: "numeric", month: "long", year: "numeric" });
 
+export const sumarDias = (f: string, n: number) => {
+  const d = new Date(`${f}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+
+// "el 5 de enero de 2027", "del 11 al 31 de enero de 2027", "del 28 de diciembre de 2026 al 3 de enero de 2027"
+export function rangoFechas(a: string, b: string): string {
+  if (a === b) return `el ${fechaLarga(a)}`;
+  const de = a.slice(0, 7) === b.slice(0, 7) ? String(Number(a.slice(8))) : fechaLarga(a);
+  return `del ${de} al ${fechaLarga(b)}`;
+}
+
+// "6:00 a 7:15 PM", "8:00 AM a 12:00 PM"
+export function horario(c: { time: string | null; end_time?: string | null }): string {
+  const partes = (t: string) => {
+    const [h, m] = t.split(":").map(Number);
+    return [`${h % 12 || 12}:${String(m).padStart(2, "0")}`, h < 12 ? "AM" : "PM"];
+  };
+  if (!c.time) return "";
+  const [inicio, mitad] = partes(c.time);
+  if (!c.end_time) return `${inicio} ${mitad}`;
+  const [fin, mitadFin] = partes(c.end_time);
+  return `${inicio}${mitad === mitadFin ? "" : ` ${mitad}`} a ${fin} ${mitadFin}`;
+}
+
 export const iniciales = (nombre: string) => nombre.split(" ").slice(0, 2).map((p) => p[0]).join("");
 
 // Los avisos de la base de datos, en palabras para el maestro.
 export function explicar(error: unknown): string {
   const texto = error instanceof Error ? error.message : "";
   if (texto.includes("NO_ACCESS")) return "Tu cuenta no tiene permiso para esto.";
+  if (texto.includes("BAD_DATES")) return "La fecha final no puede ser antes de la inicial.";
   if (texto.includes("FUTURE_DATE")) return "No se puede pasar lista de un día que todavía no llega.";
   if (texto.includes("UNMARKED_STUDENTS")) return "La lista de la clase cambió. Recarga la página para ver a todos.";
   return "Revisa tu conexión a internet y vuelve a intentarlo.";
