@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Foto from "@/components/Foto";
 import Guardando from "@/components/Guardando";
 import { Campos, Datos, datosDe, ESTUDIOS, Evidencias, Experiencia, NoCargo, Pestanas, Texto, useEnvio } from "@/components/Piezas";
-import { explicar, iniciales } from "@/lib/asistencia";
+import { explicar } from "@/lib/asistencia";
 import { citarEntrevista, cuando, diaYHora, enviarOpinion, partesDe, verEntrevistas, type Revision, type Valores } from "@/lib/personal";
 
 // Lo que ve quien hace la segunda entrevista: solo las personas que le refirieron.
@@ -50,7 +51,7 @@ export default function Entrevistas({ cambio, setSinGuardar, puedeSalir }: { cam
         <button className="pill" onClick={() => { if (puedeSalir()) { setSinGuardar(false); setId(""); setMensaje(""); } }}>Volver a las entrevistas</button>
         {mensaje && <p role="status" className="ya-guardada">{mensaje}</p>}
         <section className="tarjeta">
-          <div className="cabeza"><div className="foto grande" aria-hidden="true">{iniciales(r.name)}</div>
+          <div className="cabeza"><Foto nombre={r.name} foto={r.photo_path} clase="foto grande" />
             <div className="cabeza-texto"><h2>{r.name}</h2><p>{r.position}, {r.school}</p><p className="codigo">{[r.phone, r.email].filter(Boolean).join(" · ")}</p></div></div>
           <div className="turno">
             {r.pending ? (
@@ -93,7 +94,7 @@ export default function Entrevistas({ cambio, setSinGuardar, puedeSalir }: { cam
         <section className="tarjeta lista" aria-label="Lista de entrevistas">
           {visibles.map((x) => (
             <div key={x.id} className="row">
-              <div className="persona"><div className="foto" aria-hidden="true">{iniciales(x.name)}</div><div><div className="nombre">{x.name}</div><div className="codigo">{x.school}</div></div></div>
+              <div className="persona"><Foto nombre={x.name} foto={x.photo_path} /><div><div className="nombre">{x.name}</div><div className="codigo">{x.school}</div></div></div>
               <div className="periodo"><div className="cargo">{x.position}</div><div className="codigo">{x.review_at ? diaYHora(x.review_at) : "Sin cita todavía"}</div></div>
               <button className="pill ver" aria-label={`Ver a ${x.name}`} onClick={() => abrir(x)}>Ver</button>
             </div>

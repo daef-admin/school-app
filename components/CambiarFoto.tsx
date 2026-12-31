@@ -17,7 +17,9 @@ function acomodar(f: Elegida, l: Lugar): Lugar {
   return { zoom: l.zoom, x: Math.min(mx, Math.max(-mx, l.x)), y: Math.min(my, Math.max(-my, l.y)) };
 }
 
-export default function CambiarFoto({ quien, cerrar, listo }: { quien: Quien; cerrar: () => void; listo: (mensaje: string) => Promise<void> }) {
+export default function CambiarFoto({ quien, cerrar, listo, usar }: {
+  quien: Quien; cerrar: () => void; listo: (mensaje: string) => Promise<void>; usar?: (imagen: Blob) => Promise<void>; // usar: qué hacer con la foto, si no es guardarla en la persona
+}) {
   const ventana = useRef<HTMLDialogElement>(null);
   const archivo = useRef<HTMLInputElement>(null);
   const circulo = useRef<HTMLDivElement>(null);
@@ -77,7 +79,7 @@ export default function CambiarFoto({ quien, cerrar, listo }: { quien: Quien; ce
     c.drawImage(img.current, (LADO - w) / 2 + lugar.x * LADO, (LADO - h) / 2 + lugar.y * LADO, w, h);
     const imagen = await new Promise<Blob | null>((si) => lienzo.toBlob(si, "image/jpeg", 0.88));
     if (!imagen) throw new Error("SIN_IMAGEN");
-    await ponerFoto(quien, imagen);
+    await (usar ? usar(imagen) : ponerFoto(quien, imagen));
     await listo("Foto guardada.");
   });
   const quitar = () => void enviar(async () => { await quitarFoto(quien); await listo("Foto quitada."); });

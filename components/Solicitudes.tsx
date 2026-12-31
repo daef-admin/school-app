@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Foto from "@/components/Foto";
 import Guardando from "@/components/Guardando";
 import {
   ACCESOS, AvisoDorado, Campos, CONTRATOS, Datos, datosDe, ESTUDIOS, Evidencias, Experiencia, Lineas, NoCargo, opciones, PERSONALES, Pestanas, SI_NO, Texto, useEnvio,
 } from "@/components/Piezas";
-import { explicar, iniciales, type MisClases } from "@/lib/asistencia";
+import { explicar, type MisClases } from "@/lib/asistencia";
+import { copiarFoto } from "@/lib/fotos";
 import {
-  contratar, cuando, diaDe, diaYHora, guardarNota, moverSolicitud, partesDe, verEntrevistadores, verificar, verSolicitud, verSolicitudes,
-  type DetalleSolicitud, type Entrevistador, type Etapa, type Evento, type Solicitud, type Valores,
+  abrirFormulario, contratar, cuando, diaDe, diaYHora, guardarNota, moverSolicitud, partesDe, verEntrevistadores, limpiarAbandonados, verFormularios, verificar, verSolicitud, verSolicitudes,
+  type DetalleSolicitud, type Entrevistador, type Etapa, type Evento, type Formulario, type Solicitud, type Valores,
 } from "@/lib/personal";
 
 const GRUPOS: { valor: string; texto: string; etapas: Etapa[] }[] = [
@@ -46,6 +48,7 @@ type Props = { datos: MisClases; cambio: () => void; irEmpleados: () => void; se
 export default function Solicitudes({ datos, cambio, irEmpleados, setSinGuardar, puedeSalir }: Props) {
   const [lista, setLista] = useState<Solicitud[] | null>(null);
   const [equipo, setEquipo] = useState<Entrevistador[]>([]);
+  const [formularios, setFormularios] = useState<Formulario[]>([]);
   const [errorCarga, setErrorCarga] = useState("");
   const [grupo, setGrupo] = useState("nuevas");
   const [sol, setSol] = useState<DetalleSolicitud | null>(null);
@@ -59,11 +62,11 @@ export default function Solicitudes({ datos, cambio, irEmpleados, setSinGuardar,
   const cargar = useCallback(async () => {
     setErrorCarga("");
     try {
-      const [l, e] = await Promise.all([verSolicitudes(), verEntrevistadores()]);
-      setLista(l); setEquipo(e);
+      const [l, e, f] = await Promise.all([verSolicitudes(), verEntrevistadores(), verFormularios()]);
+      setLista(l); setEquipo(e); setFormularios(f);
     } catch (e) { setErrorCarga(explicar(e)); }
   }, []);
-  useEffect(() => { void cargar(); }, [cargar]);
+  useEffect(() => { void cargar(); limpiarAbandonados().catch(() => undefined); }, [cargar]);
 
   // "conservar" es lo que ya estaba escrito y todavía no se guarda: no se debe perder al guardar otra cosa.
   function mostrar(s: DetalleSolicitud, conservar?: Valores) {
@@ -95,10 +98,15 @@ export default function Solicitudes({ datos, cambio, irEmpleados, setSinGuardar,
     setMensaje("");
     const r = await contratar(sol.id, v, repetido !== "");
     if (r.same_name) return setRepetido(r.same_name.map((p) => `${p.name} (${p.code})`).join(", "));
-    await despues(sol.id, `Se creó el empleado ${r.code}: ${sol.full_name}.`);
+    let aviso = "";
+    if (sol.photo_path && r.id) {
+      try { await copiarFoto(sol.photo_path, { tipo: "staff", id: r.id, escuela: v.school_id, nombre: sol.full_name, foto: null }); }
+      catch { aviso = " Su foto no pasó: ponla desde su ficha."; }
+    }
+    await despues(sol.id, `Se creó el empleado ${r.code}: ${sol.full_name}.${aviso}`);
   });
-  async function copiar(texto: string) {
-    try { await navigator.clipboard.writeText(texto); setMensaje("Mensaje copiado."); } catch { setError("No se pudo copiar. Selecciona el texto y cópialo."); }
+  async function copiar(texto: string, listo = "Mensaje copiado.") {
+    try { await navigator.clipboard.writeText(texto); setMensaje(listo); } catch { setError("No se pudo copiar. Selecciona el texto y cópialo."); }
   }
   const selector = (id: string, texto: string, valor: string, cambiar: (x: string) => void) => (
     <div className="columna"><label htmlFor={id}>{texto}</label>
@@ -118,7 +126,7 @@ export default function Solicitudes({ datos, cambio, irEmpleados, setSinGuardar,
         <button className="pill" onClick={() => { if (puedeSalir()) { setSinGuardar(false); setSol(null); setMensaje(""); setError(""); } }}>Volver a las solicitudes</button>
         {mensaje && <p role="status" className="ya-guardada">{mensaje}</p>}
         <section className="tarjeta">
-          <div className="cabeza"><div className="foto grande" aria-hidden="true">{iniciales(sol.full_name)}</div>
+          <div className="cabeza"><Foto nombre={sol.full_name} foto={sol.photo_path} clase="foto grande" />
             <div className="cabeza-texto"><h2>{sol.full_name}</h2><p>{sol.position}, {sol.school}</p><p className="codigo">{[sol.phone, sol.email].filter(Boolean).join(" · ")}</p></div></div>
           <ol className="pasos" aria-label="Etapas">
             {PASOS.map((p, i) => <li key={p.etapa} className={i < n ? "ya" : i === n ? "ahora" : ""} aria-current={i === n ? "step" : undefined}><span className="bola">{i < n ? "✓" : i + 1}</span>{p.texto}</li>)}
@@ -207,6 +215,7 @@ export default function Solicitudes({ datos, cambio, irEmpleados, setSinGuardar,
         const c = (lista ?? []).filter((s) => g.etapas.includes(s.stage)).length;
         return { valor: g.valor, texto: g.texto + (c ? ` · ${c}` : "") };
       })} />
+      {mensaje && <p role="status" className="ya-guardada">{mensaje}</p>}
       {error && <p role="alert" className="alerta">{error}</p>}
       {errorCarga && <NoCargo error={errorCarga} repetir={() => void cargar()} />}
       {!lista && !errorCarga && <p role="status" className="cargando">Cargando las solicitudes…</p>}
@@ -214,7 +223,7 @@ export default function Solicitudes({ datos, cambio, irEmpleados, setSinGuardar,
         <section className="tarjeta lista" aria-label="Lista de solicitudes">
           {visibles.map((s) => (
             <div key={s.id} className="row">
-              <div className="persona"><div className="foto" aria-hidden="true">{iniciales(s.name)}</div><div><div className="nombre">{s.name}</div><div className="codigo">Recibida el {diaDe(s.created_at)}</div></div></div>
+              <div className="persona"><Foto nombre={s.name} foto={s.photo} /><div><div className="nombre">{s.name}</div><div className="codigo">Recibida el {diaDe(s.created_at)}</div></div></div>
               <div className="periodo"><div className="cargo">{s.position}</div><div className="codigo">{s.school} · {s.stage === "review" && s.reviewer ? `Espera la opinión de ${s.reviewer}` : NOMBRES[s.stage]}</div></div>
               <button className="pill ver" aria-label={`Ver solicitud de ${s.name}`} onClick={() => abrir(s.id)}>Ver solicitud</button>
             </div>
@@ -222,7 +231,17 @@ export default function Solicitudes({ datos, cambio, irEmpleados, setSinGuardar,
           {!visibles.length && <p className="vacio centro">No hay solicitudes aquí.</p>}
         </section>
       )}
-      {enviando && <p role="status" className="cargando">Abriendo…</p>}
+      {lista && formularios.map((f) => (
+        <section key={f.id} className="tarjeta cabeza" aria-label={`Formulario público de ${f.name}`}>
+          <div className="cabeza-texto"><h3>Formulario público de {f.name}: {f.open ? "abierto" : "cerrado"}</h3>
+            <p>{f.open ? "Cualquiera con el enlace puede enviar su solicitud." : "Quien abra el enlace verá que no estamos recibiendo solicitudes."}</p></div>
+          <div className="fila-pills">
+            <button className="pill" onClick={() => { setError(""); void copiar(`${window.location.origin}/empleo`, "Enlace copiado."); }}>Copiar enlace</button>
+            <button className={`pill${f.open ? "" : " nav"}`} onClick={() => void enviar(async () => { setMensaje(""); await abrirFormulario(f.id, !f.open); setFormularios(await verFormularios()); setMensaje(f.open ? "El formulario quedó cerrado." : "El formulario quedó abierto."); })}>{f.open ? "Cerrar formulario" : "Abrir formulario"}</button>
+          </div>
+        </section>
+      ))}
+      {enviando && <p role="status" className="cargando">Un momento…</p>}
     </>
   );
 }

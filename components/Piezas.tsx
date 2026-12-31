@@ -2,12 +2,13 @@
 
 import { useRef, useState } from "react";
 import { explicar, fechaLarga } from "@/lib/asistencia";
+import { abrirArchivo } from "@/lib/fotos";
 import type { Documento, Persona, Referencia, Trabajo, Valores } from "@/lib/personal";
 
 // Piezas que comparten Empleados, Solicitudes y Entrevistas.
 
 export type Opcion = { valor: string; texto: string };
-export type Campo = { clave: string; texto: string; tipo?: string; opciones?: Opcion[]; bloqueado?: boolean; largo?: number };
+export type Campo = { clave: string; texto: string; tipo?: string; opciones?: Opcion[]; bloqueado?: boolean; largo?: number; id?: string };
 export const opciones = (xs: string[]): Opcion[] => xs.map((x) => ({ valor: x, texto: x || "Sin registrar" }));
 
 export const CONTRATOS = opciones(["Indefinido", "Temporal", "Por horas", "Voluntario"]);
@@ -34,13 +35,13 @@ export function Campos({ campos, valores, cambiar }: { campos: Campo[]; valores:
     <div className="rejilla">
       {campos.map((c) => (
         <div key={c.clave} className="columna">
-          <label htmlFor={`c-${c.clave}`}>{c.texto}</label>
+          <label htmlFor={`c-${c.id ?? c.clave}`}>{c.texto}</label>
           {c.opciones ? (
-            <select id={`c-${c.clave}`} className="pill campo" disabled={c.bloqueado} value={valores[c.clave] ?? ""} onChange={(e) => cambiar(c.clave, e.target.value)}>
+            <select id={`c-${c.id ?? c.clave}`} className="pill campo" disabled={c.bloqueado} value={valores[c.clave] ?? ""} onChange={(e) => cambiar(c.clave, e.target.value)}>
               {c.opciones.map((o) => <option key={o.valor} value={o.valor}>{o.texto}</option>)}
             </select>
           ) : (
-            <input id={`c-${c.clave}`} type={c.tipo ?? "text"} className="pill campo" maxLength={c.tipo === "date" ? undefined : c.largo ?? 200}
+            <input id={`c-${c.id ?? c.clave}`} type={c.tipo ?? "text"} className="pill campo" maxLength={c.tipo === "date" ? undefined : c.largo ?? 200}
               value={valores[c.clave] ?? ""} onChange={(e) => cambiar(c.clave, e.target.value)} />
           )}
         </div>
@@ -89,17 +90,20 @@ export function Experiencia({ jobs, refs }: { jobs: Trabajo[]; refs: Referencia[
   );
 }
 
-const TIPOS: Record<string, string> = { cv: "Currículum", degree: "Título académico", work: "Evidencia de trabajo", training: "Actualización formativa", other: "Otro documento" };
+export const TIPOS: Record<string, string> = { cv: "Currículum", degree: "Título académico", work: "Evidencia de trabajo", training: "Actualización formativa", other: "Otro documento" };
 export function Evidencias({ documentos, marcar }: { documentos: Documento[]; marcar?: (d: Documento) => void }) {
+  const [error, setError] = useState("");
   if (!documentos.length) return <p className="vacio">Todavía no hay evidencias.</p>;
   return (
     <div>
       {documentos.map((d) => (
         <div key={d.id} className="row">
-          <div className="periodo"><div className="nombre">{TIPOS[d.kind] ?? d.kind}</div><div className="detalle">{d.name}</div></div>
+          <div className="periodo"><div className="nombre">{TIPOS[d.kind] ?? d.kind}</div><div className="detalle linea-texto">{d.name}</div></div>
+          <button className="pill" aria-label={`Abrir ${d.name}`} onClick={() => { setError(""); abrirArchivo(d.path).catch(() => setError("No se pudo abrir ese archivo. Vuelve a intentarlo.")); }}>Abrir</button>
           {marcar && <button className={`pill${d.verified ? " nav" : ""}`} aria-pressed={d.verified} onClick={() => marcar(d)}>{d.verified ? "Verificado" : "Marcar verificado"}</button>}
         </div>
       ))}
+      {error && <p role="alert" className="alerta">{error}</p>}
     </div>
   );
 }

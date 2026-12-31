@@ -168,6 +168,16 @@ form.tarjeta > h3 { margin: 30px 0 14px; color: #001f7d; }
 .ventana .save { width: 100%; }
 .ventana .alerta { text-align: left; }
 
+/* Formulario público */
+.publico { max-width: 940px; }
+.pasos.sin-margen { margin: 0 0 26px; }
+.titulo-paso:focus { outline: none; }
+.bloque { border: 0; margin-left: 0; margin-right: 0; min-width: 0; }
+.bloque legend { float: left; width: 100%; padding: 0; margin-bottom: 14px; font-size: 19px; font-weight: 700; }
+.bloque .rejilla { clear: both; }
+h3.grupo { margin-top: 34px; }
+.publico .foto.grande { font-size: 22px; }
+
 /* Avisos y resultado */
 .aviso { margin-top: 20px; background: #ffd23f; border-radius: 20px; padding: 16px 24px; font-size: 17px; }
 .aviso-titulo { font-size: 19px; font-weight: 700; margin-bottom: 2px; }
@@ -277,5 +287,6 @@ form.tarjeta > h3 { margin: 30px 0 14px; color: #001f7d; }
   .linea { grid-template-columns: 1fr 96px; }
   .linea .riel { grid-column: 1 / -1; order: 3; }
 }
+@media (max-width: 700px) { .publico .pasos { flex-direction: row; gap: 8px; } .publico .pasos li:not(.ahora) { font-size: 0; gap: 0; } }
 @media (max-width: 560px) { .dorado { font-size: 16px; } .solo-ancho { display: none; } .solo-celular { display: inline; } }
 @media (prefers-reduced-motion: reduce) { .giro { animation: none; } .pill { transition: none; } }

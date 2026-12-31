@@ -5,6 +5,10 @@ import { supabase } from "@/lib/supabase";
 // y la base decide si puede verla. Aquí solo se recuerdan mientras la página está abierta.
 export type Quien = { tipo: "staff" | "student"; id: string; escuela: string; nombre: string; foto: string | null };
 
+// Las fotos y los documentos de una solicitud de empleo están en otro almacén: permiso/photo/archivo.jpg
+const ES_SOLICITUD = /^[^/]+\/(photo|cv|degree|work|training|other)\/[^/]+$/;
+const almacen = (ruta: string) => (ES_SOLICITUD.test(ruta) ? "applications" : "photos");
+
 const guardadas = new Map<string, Promise<string>>();
 
 export function verFoto(ruta: string): Promise<string> {
@@ -12,7 +16,7 @@ export function verFoto(ruta: string): Promise<string> {
   if (ya) return ya;
   const pedida = (async () => {
     if (!supabase) throw new Error("SIN_CONEXION");
-    const { data, error } = await supabase.storage.from("photos").download(ruta);
+    const { data, error } = await supabase.storage.from(almacen(ruta)).download(ruta);
     if (error || !data) throw new Error("SIN_FOTO");
     return URL.createObjectURL(data);
   })();
@@ -46,6 +50,31 @@ export async function ponerFoto(q: Quien, imagen: Blob): Promise<void> {
     throw e;
   }
   await borrar(anterior);
+}
+
+// La ventana se abre antes de pedir el archivo, porque después el navegador la bloquearía.
+export async function abrirArchivo(ruta: string): Promise<void> {
+  const ventana = window.open("", "_blank");
+  try {
+    if (!supabase || !ventana) throw new Error("SIN_VENTANA");
+    ventana.opener = null;
+    const { data, error } = await supabase.storage.from(almacen(ruta)).download(ruta);
+    if (error || !data) throw new Error("SIN_ARCHIVO");
+    const url = URL.createObjectURL(new Blob([data], { type: ruta.endsWith(".pdf") ? "application/pdf" : "image/jpeg" }));
+    ventana.location.href = url;
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) {
+    ventana?.close();
+    throw e;
+  }
+}
+
+// Al contratar, la foto de la solicitud se copia a la ficha del empleado.
+export async function copiarFoto(ruta: string, q: Quien): Promise<void> {
+  if (!supabase) throw new Error("SIN_CONEXION");
+  const { data, error } = await supabase.storage.from(almacen(ruta)).download(ruta);
+  if (error || !data) throw new Error("SIN_FOTO");
+  await ponerFoto(q, data);
 }
 
 export async function quitarFoto(q: Quien): Promise<void> {
