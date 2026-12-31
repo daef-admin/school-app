@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Caja from "@/components/Caja";
+import Cierre from "@/components/Cierre";
 import CuentaEstudiante from "@/components/CuentaEstudiante";
 import Foto from "@/components/Foto";
 import { NoCargo, Pestanas, useEnvio } from "@/components/Piezas";
@@ -51,13 +52,13 @@ export default function Cobros({ estudiante }: { estudiante: string | null }) {
 
   return (
     <>
-      {datos.schools.length > 1 && <div className="abajo"><Pestanas nombre="Escuela" lista={datos.schools.map((s) => ({ valor: s.id, texto: s.name }))} actual={escuela.id} elegir={setEscuelaId} /></div>}
+      {datos.schools.length > 1 && <div className="abajo no-imprimir"><Pestanas nombre="Escuela" lista={datos.schools.map((s) => ({ valor: s.id, texto: s.name }))} actual={escuela.id} elegir={setEscuelaId} /></div>}
       {!escuela.fees ? <section className="tarjeta vacia"><h2>{escuela.name} todavía no cobra por aquí</h2><p>Falta decidir su costo de inscripción.</p></section> : (
         <>
-          <Pestanas nombre="Mostrar" actual={vista} elegir={setVista} lista={[{ valor: "cobrar", texto: "Cobrar" }, { valor: "atrasados", texto: `Atrasados${atrasados.length ? ` · ${atrasados.length}` : ""}` }, { valor: "caja", texto: "Cuadre de caja" }]} />
+          <div className="no-imprimir"><Pestanas nombre="Mostrar" actual={vista} elegir={setVista} lista={[{ valor: "cobrar", texto: "Cobrar" }, { valor: "atrasados", texto: `Atrasados${atrasados.length ? ` · ${atrasados.length}` : ""}` }, { valor: "caja", texto: "Cuadre del día" }, { valor: "cierre", texto: "Cierre por fechas" }]} /></div>
           {error && <p role="alert" className="alerta">{error}</p>}
           {errorCarga && <NoCargo error={errorCarga} repetir={() => void cargar()} />}
-          {vista === "caja" ? <Caja key={escuela.id} escuela={escuela.id} hoy={datos.today} verRecibo={setRecibo} /> : (
+          {vista === "cierre" ? <Cierre key={escuela.id} escuela={escuela.id} /> : vista === "caja" ? <Caja key={escuela.id} escuela={escuela.id} hoy={datos.today} verRecibo={setRecibo} /> : (
             <>
               {vista === "cobrar" && <div className="controles arriba"><div className="control ancho"><label htmlFor="buscar-cobro">Buscar estudiante</label><input id="buscar-cobro" type="search" className="pill campo" placeholder="Nombre o código" value={buscar} onChange={(e) => setBuscar(e.target.value)} /></div></div>}
               <p className="datos-clase">{vista === "atrasados" ? <>Se deben <b>{pesos(atrasados.reduce((s, d) => s + (d.overdue ? d.due : 0) + d.old, 0))}</b> en total.</> : buscar.trim() ? "Resultado de la búsqueda" : "A estos les toca pagar. Para ver a los demás, busca por nombre."}</p>
