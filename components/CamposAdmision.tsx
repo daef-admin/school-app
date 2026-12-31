@@ -63,12 +63,12 @@ export default function CamposAdmision({ parte, f, poner, tandas, congregaciones
     <>
       <Campos valores={valores} cambiar={(k, x) => poner(k === "religion" ? { religion: x, congregation: "" } : { [k]: x })} campos={[{ clave: "religion", texto: "Religión del estudiante *", opciones: [VACIO, ...RELIGIONES] },
         ...(f.religion === "lds" && congregaciones.length ? [{ clave: "congregation", texto: "Congregación *", opciones: lista([...congregaciones, "Otra"]) }] : [])]} />
-      {publico && <p className="arriba">Todas las personas son bienvenidas. Preguntamos esto solo para saber a cuántos jóvenes de la Iglesia estamos sirviendo. No influye en la admisión y solo lo ve la administración.</p>}
+      {publico && <p className="arriba">Todas las personas son bienvenidas. Preguntamos esto solo para fines estadísticos. No influye en la admisión y solo lo ve la administración.</p>}
       <div className="turno">
         <h3>Fotos y videos en clase</h3>
         {publico && <p>A veces tomamos fotos y videos de las clases y actividades para ver cómo aprenden los estudiantes y mejorar. Son solo para uso educativo interno: no se publican en redes sociales ni fuera de la academia.</p>}
         <Una titulo={`¿${publico ? "Autorizas" : "Autoriza"} que el estudiante aparezca? *`} lista={SINO} actual={f.images_ok === null ? "" : f.images_ok ? "si" : "no"} elegir={(x) => poner({ images_ok: x === "si" })} />
-        {f.images_ok === false && publico && <p className="recado">Está bien, puede inscribirse igual. Sus maestros lo sabrán y le avisarán antes de grabar, para que pueda quedar fuera de la cámara.</p>}
+        {f.images_ok === false && publico && <p className="recado">Respetamos su decisión, puede inscribirse igual. Sus maestros lo sabrán y avisaremos antes de tomar una foto o grabar, para que el estudiante pueda escoger quedar fuera de la cámara.</p>}
       </div>
     </>
   );
