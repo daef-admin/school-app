@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import CambiarFoto from "@/components/CambiarFoto";
-import Foto from "@/components/Foto";
+import Foto, { BotonFoto } from "@/components/Foto";
 import Guardando from "@/components/Guardando";
 import { Datos, NoCargo, Pestanas, useEnvio } from "@/components/Piezas";
 import { explicar, fechaLarga } from "@/lib/asistencia";
@@ -247,10 +247,7 @@ export default function Clases({ cambio, setSinGuardar, puedeSalir }: Props) {
           {error && !accion && <p role="alert" className="alerta">{error}</p>}
           {lista.students.map((s) => (
             <div key={s.id} className="row">
-              <div className="persona"><button className="boton-foto" aria-label={`${s.photo ? "Cambiar" : "Subir"} la foto de ${s.name}`} title={s.photo ? "Cambiar foto" : "Subir foto"} onClick={() => { limpiar(); setConFoto(s); }}>
-                <Foto nombre={s.name} foto={s.photo} clase="foto mini" />
-                <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="12" fill="#1a38d6" /><path d="M8.6 8.4 9.7 7h4.6l1.1 1.4H17a1.4 1.4 0 0 1 1.4 1.4v5.4a1.4 1.4 0 0 1-1.4 1.4H7a1.4 1.4 0 0 1-1.4-1.4V9.8A1.4 1.4 0 0 1 7 8.4z" fill="#fff" /><circle cx="12" cy="12.4" r="2.3" fill="#1a38d6" /></svg>
-              </button><div><div className="nombre">{s.name}</div><div className="codigo">{s.code}</div></div></div>
+              <div className="persona"><BotonFoto nombre={s.name} foto={s.photo} clase="foto mini" abrir={() => { limpiar(); setConFoto(s); }} /><div><div className="nombre">{s.name}</div><div className="codigo">{s.code}</div></div></div>
               <button className="pill" aria-label={`Mover o retirar a ${s.name}`} aria-expanded={accion?.alumno.id === s.id}
                 onClick={() => void enviar(async () => { limpiar(); setAccion({ alumno: s, destinos: await verDestinos(clase.id, s.id), destino: "", motivo: "" }); })}>Mover o retirar</button>
               {accion?.alumno.id === s.id && (

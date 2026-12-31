@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import CambiarFoto from "@/components/CambiarFoto";
-import Foto from "@/components/Foto";
+import Foto, { BotonFoto } from "@/components/Foto";
 import Guardando from "@/components/Guardando";
 import {
   ACCESOS, AvisoDorado, Campos, CONTRATOS, Datos, datosDe, ESTUDIOS, Evidencias, Experiencia, Lineas, NoCargo, opciones, PERSONALES, Pestanas, SI_NO, useEnvio,
@@ -123,10 +123,9 @@ export default function Empleados({ datos, avisos, cambio, irSolicitudes, setSin
         {mensaje && <p role="status" className="ya-guardada">{mensaje}</p>}
         <section className="tarjeta">
           <div className="cabeza">
-            <Foto nombre={ficha.name} foto={ficha.photo_path} clase={`foto grande${ficha.active ? "" : " fuera"}`} />
+            <BotonFoto nombre={ficha.name} foto={ficha.photo_path} clase={`foto grande${ficha.active ? "" : " fuera"}`} abrir={() => { limpiar(); setConFoto(true); }} />
             <div className="cabeza-texto"><h2>{ficha.name}</h2><p>{ficha.job}</p><p className="codigo">{ficha.code} · {ficha.school} · {ficha.active ? "Activo" : "De baja"}</p></div>
             <div className="fila-pills">
-              <button className="pill" onClick={() => { limpiar(); setConFoto(true); }}>{ficha.photo_path ? "Cambiar foto" : "Subir foto"}</button>
               <button className="pill" onClick={() => editar(ficha)}>Editar</button>
               {ficha.active ? <button className="pill" onClick={() => { limpiar(); setSaliendo({ dia: datos.today, motivo: "Renuncia" }); }}>Dar de baja</button>
                 : <button className="pill" onClick={() => guardar((f) => reactivar(f.id), "Está activo otra vez, con su mismo código. Falta darle acceso si lo necesita.")}>Reactivar</button>}
