@@ -10,7 +10,7 @@ export type ClaseTablero = {
 };
 export type Tablero = { schools: EscuelaClases[]; levels: Nivel[]; teachers: Maestro[]; classes: ClaseTablero[] };
 export type Ocupado = { level: string; subject: string; slot: string | null; same_subject: boolean };
-export type Alumno = { id: string; code: string; name: string; photo?: string | null };
+export type Alumno = { id: string; code: string; name: string; photo?: string | null; no_images?: boolean };
 export type Espera = Alumno & { busy: Ocupado | null };
 export type Retirado = Espera & { reason: string | null; on: string | null };
 export type ListaClase = { students: Alumno[]; waiting: Espera[]; left: Retirado[] };

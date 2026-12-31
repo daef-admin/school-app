@@ -168,6 +168,8 @@ form.tarjeta > h3 { margin: 30px 0 14px; color: #001f7d; }
 .ventana .save { width: 100%; }
 .ventana .alerta { text-align: left; }
 
+.sin-fotos { display: table; margin-top: 4px; padding: 1px 10px; border-radius: 999px; background: #ffd23f; color: #0b1338; font-size: 13px; font-weight: 600; }
+
 /* Formulario público */
 .publico { max-width: 940px; }
 .pasos.sin-margen { margin: 0 0 26px; }

@@ -1,24 +1,12 @@
-import { createClient } from "@supabase/supabase-js";
 import type { Escuela } from "@/lib/asistencia";
 import type { Referencia, Trabajo, Valores } from "@/lib/personal";
-
-// El formulario público usa su propia conexión, sin cuenta. Aunque alguien de la escuela lo abra
-// con su sesión iniciada, aquí siempre es un visitante: solo puede enviar.
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const clave = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-const visitante = url && clave ? createClient(url, clave, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "formulario" } }) : null;
+import { pedir, visitante } from "@/lib/visitante";
 
 export type Adjunto = { id: string; kind: string; name: string; archivo: Blob; tipo: "pdf" | "jpg" };
 export type Envio = { escuela: string; datos: Valores; jobs: Trabajo[]; refs: Referencia[]; adjuntos: Adjunto[]; foto: Blob | null };
 export const MAX_ADJUNTOS = 6;
 const MAX_PESO = 4 * 1024 * 1024;
 
-async function pedir<T>(funcion: string, datos?: Record<string, unknown>): Promise<T> {
-  if (!visitante) throw new Error("SIN_CONEXION");
-  const { data, error } = await visitante.rpc(funcion, datos);
-  if (error) throw new Error(error.message);
-  return data as T;
-}
 export const escuelasAbiertas = () => pedir<Escuela[]>("job_form");
 
 // Las fotos de documentos se achican y se vuelven a escribir: pesan poco y no llevan los datos ocultos de la cámara.

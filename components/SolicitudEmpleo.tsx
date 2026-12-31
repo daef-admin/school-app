@@ -5,6 +5,7 @@ import CambiarFoto from "@/components/CambiarFoto";
 import { Camara } from "@/components/Foto";
 import Guardando from "@/components/Guardando";
 import { Campos, ESTUDIOS, NoCargo, opciones, PERSONALES, TIPOS, useEnvio, type Campo } from "@/components/Piezas";
+import Publico from "@/components/Publico";
 import { explicar, type Escuela } from "@/lib/asistencia";
 import { enviarSolicitud, escuelasAbiertas, MAX_ADJUNTOS, prepararAdjunto, type Adjunto } from "@/lib/empleo";
 import type { Referencia, Trabajo, Valores } from "@/lib/personal";
@@ -89,14 +90,7 @@ export default function SolicitudEmpleo() {
   }
 
   return (
-    <>
-      <header className="head">
-        <div className="bar">
-          <img className="logo" src="/logo.png" alt="Liahona Academy" />
-          <div className="head-texto"><h1 className="title">Solicitud de Empleo</h1><p className="sub">Únete a nuestro equipo</p></div>
-        </div>
-      </header>
-      <main className="wrap publico">
+    <Publico titulo="Solicitud de Empleo" texto="Únete a nuestro equipo">
         {errorCarga && <NoCargo error={errorCarga} repetir={() => void cargar()} />}
         {!escuelas && !errorCarga && <p role="status" className="cargando">Cargando…</p>}
         {escuelas && !escuelas.length && <section className="tarjeta vacia"><h2>Por ahora no estamos recibiendo solicitudes</h2><p>Gracias por tu interés en Liahona Academy. Vuelve a visitar esta página más adelante.</p></section>}
@@ -161,10 +155,9 @@ export default function SolicitudEmpleo() {
             </div>
           </section>
         )}
-      </main>
       {conFoto && <CambiarFoto quien={{ tipo: "staff", id: "", escuela: "", nombre: v.name ?? "", foto: null }} cerrar={() => setConFoto(false)} listo={async () => setConFoto(false)}
         usar={async (blob) => { if (foto) URL.revokeObjectURL(foto.url); setFoto({ blob, url: URL.createObjectURL(blob) }); }} />}
       {enviando && <Guardando />}
-    </>
+    </Publico>
   );
 }

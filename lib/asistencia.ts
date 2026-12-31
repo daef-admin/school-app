@@ -14,7 +14,7 @@ export type MisClases = {
 export type Periodo = { name: string; starts_on: string; ends_on: string };
 export type PeriodoCalendario = Periodo & { id: string; school: string | null; can_edit: boolean };
 
-export type Estudiante = { id: string; code: string; name: string; photo?: string | null; status: Estado | null; notes: string | null };
+export type Estudiante = { id: string; code: string; name: string; photo?: string | null; no_images?: boolean; status: Estado | null; notes: string | null };
 export type Lista = {
   status: "held" | "cancelled" | null; cancel_reason: string | null; cancel_notes: string | null; break: Periodo | null; students: Estudiante[];
 };
@@ -97,6 +97,14 @@ const FRASES: Record<string, string> = {
   SEATS_LEFT: "Todavía hay puestos en esta clase. Añade al estudiante directamente.",
   LIST_CHANGED: "La lista de esta clase cambió mientras la mirabas. Ya está actualizada.",
   NO_STUDENTS: "Marca al menos un estudiante.",
+  ADMISSION_CLOSED: "Por ahora no estamos recibiendo solicitudes.",
+  STUDENT_DATA_REQUIRED: "Faltan datos del estudiante: nombre, sexo o teléfono.",
+  BAD_BIRTH_DATE: "Revisa la fecha de nacimiento.",
+  GUARDIAN_REQUIRED: "Por ser menor de edad, faltan datos de su madre, padre o tutor.",
+  SUBJECT_REQUIRED: "Escoge al menos una materia.",
+  RELIGION_REQUIRED: "Falta la pregunta de religión. Puedes escoger \"Prefiero no responder\".",
+  IMAGES_REQUIRED: "Falta decir si se autorizan las fotos y videos.",
+  CONSENT_REQUIRED: "Para enviarla hay que aceptar el uso de los datos.",
   FORM_CLOSED: "Por ahora no estamos recibiendo solicitudes.",
   FORM_BUSY: "Hoy recibimos muchas solicitudes. Vuelve a intentarlo mañana.",
   FORM_EXPIRED: "Pasó mucho tiempo desde que empezaste a enviarla. Presiona Enviar otra vez.",
