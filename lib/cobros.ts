@@ -32,7 +32,7 @@ export type PorCerrar = {
 };
 export type Cierre = PorCerrar & { id: string; code: string; cash_expected: number; cash_delivered: number; note: string | null; delivered_by: string; received_by: string; at: string };
 export type ListaCierres = {
-  today: string; first_open: string | null;
+  today: string; first_open: string | null; receivers: { id: string; code: string; name: string; job: string | null }[];
   saved: { id: string; code: string; from: string; to: string; total: number; cash_delivered: number; delivered_by: string; received_by: string }[];
 };
 
@@ -59,7 +59,7 @@ export const verCierres = (escuela: string) => llamar<ListaCierres>("closings", 
 export const verPorCerrar = (escuela: string, desde: string, hasta: string) => llamar<PorCerrar>("closing_preview", { p_school: escuela, p_from: desde, p_to: hasta });
 export const verCierre = (id: string) => llamar<Cierre>("closing_detail", { p_id: id });
 export const guardarCierre = (escuela: string, desde: string, hasta: string, total: number, efectivo: number, entregado: number, nota: string, recibe: string) =>
-  llamar<Cierre>("save_closing", { p_school: escuela, p_from: desde, p_to: hasta, p_total: total, p_cash: efectivo, p_delivered: entregado, p_note: nota, p_received_by: recibe });
+  llamar<Cierre>("save_closing", { p_school: escuela, p_from: desde, p_to: hasta, p_total: total, p_cash: efectivo, p_delivered: entregado, p_note: nota, p_receiver: recibe || null });
 export const anular = (pago: string, motivo: string) => llamar<Recibo>("void_payment", { p_id: pago, p_reason: motivo });
 export const noCobrar = (estudiante: string, motivo: string, total: number) => llamar<void>("waive_old_debt", { p_student: estudiante, p_reason: motivo, p_total: total });
 export const seFue = (estudiante: string, ultimo: string, motivo: string) => llamar<void>("student_left", { p_student: estudiante, p_last: ultimo, p_reason: motivo });

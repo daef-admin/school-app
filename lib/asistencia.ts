@@ -122,7 +122,7 @@ const FRASES: Record<string, string> = {
   BAD_LAST_MONTH: "Escoge el último mes que debe pagar.",
   VOUCHER_REQUIRED: "Sube el comprobante de la transferencia o del depósito.",
   VOUCHER_UPLOAD: "No se pudo subir el comprobante. Revisa tu conexión y presiona Cobrar otra vez.",
-  RECEIVER_MISSING: "Escribe quién recibe el efectivo.",
+  RECEIVER_MISSING: "Escoge quién recibe el efectivo.",
   NOTHING_TO_CLOSE: "No hay nada por cerrar en esas fechas.",
   CLOSING_AHEAD: "El cierre no puede pasar del día de hoy.",
   COUNT_REQUIRED: "Escribe el efectivo que contaste.",
