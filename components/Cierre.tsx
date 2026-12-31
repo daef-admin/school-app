@@ -85,10 +85,12 @@ export default function Cierre({ escuela }: { escuela: string }) {
             <p>{efectivo < 0 ? `Se devolvió más efectivo del que entró: ${pesos(-efectivo)}. Escribe 0 y explica.` : `Deben entregarse ${pesos(efectivo)}. Lo que entró por el banco ya está en la cuenta.`}</p>
             <div className="controles arriba">
               <div className="control"><label htmlFor="entrega">Efectivo que se entrega</label><input id="entrega" inputMode="decimal" className="pill campo" placeholder="RD$" value={entrega} onChange={(e) => { setEntrega(e.target.value); setError(""); }} /></div>
-              <div className="control ancho"><label htmlFor="recibe">¿Quién lo recibe?</label><input id="recibe" className="pill campo" maxLength={120} placeholder="Nombre completo" value={recibe} onChange={(e) => { setRecibe(e.target.value); setError(""); }} /></div>
+              <div className="control ancho"><label htmlFor="recibe">¿Quién lo recibe?</label><select id="recibe" className="pill campo" value={recibe} onChange={(e) => { setRecibe(e.target.value); setError(""); }}>
+                <option value="">Escoge</option>{lista.receivers.map((p) => <option key={p.id} value={p.id}>{[p.name, p.job].filter(Boolean).join(", ")}</option>)}</select></div>
             </div>
             {entrega.trim() !== "" && <p role="status" className="fuerte frase-caja">{valido ? frase(diferencia) : "Escribe solo números."}</p>}
             {valido && diferencia !== 0 && <div className="columna arriba"><label htmlFor="nota-cierre">¿Por qué hay diferencia?</label><input id="nota-cierre" className="pill campo" maxLength={300} value={nota} onChange={(e) => { setNota(e.target.value); setError(""); }} /></div>}
+            {!lista.receivers.length && <p className="recado">Todavía no hay nadie en la lista. En Empleados, ponle acceso de Administración a quien puede recibir el efectivo.</p>}
             {error && <p role="alert" className="alerta">{error}</p>}
             <div className="botones derecha"><button className="pill save" disabled={enviando} onClick={guardar}>Guardar cierre</button></div>
           </div>
@@ -118,7 +120,7 @@ function HojaCierre({ c, volver }: { c: Hoja; volver: () => void }) {
     document.title = antes;
   }
   const filas = (ps: Recibo[], signo: number, marca = "") => ps.map((p) => (
-    <tr key={`${p.id}${marca}`}><td>{p.code}</td><td>{p.student}<div className="apunte">{p.lines.map(concepto).join(", ")}{marca && `. ${marca}: ${p.void_reason}`}</div></td><td>{p.method}</td><td className={`num${signo ? "" : " tachado"}`}>{pesos(p.total * (signo || 1))}</td></tr>
+    <tr key={`${p.id}${marca}`}><td className="recibo-codigo">{p.code}</td><td>{p.student}<div className="apunte">{p.lines.map(concepto).join(", ")}{marca && `. ${marca}: ${p.void_reason}`}</div></td><td>{p.method}</td><td className={`num${signo ? "" : " tachado"}`}>{pesos(p.total * (signo || 1))}</td></tr>
   ));
   return (
     <>

@@ -21,15 +21,16 @@ input.campo { cursor: text; }
 
 /* Encabezado. Es uno solo para todas las pantallas. Todo se mide en --u: desde 1024 px vale 1 px, y en una ventana
    más estrecha el conjunto entero se encoge parejo (logo, borde blanco, título, foto y nombre), sin cambiar de sitio. */
-.head { --u: min(1px, 100vw / 1024); position: relative; overflow: hidden; height: calc(164 * var(--u)); background: #1a38d6 url(/encabezado.jpg) right center / cover no-repeat; color: #fff; }
-.bar { height: 100%; padding: 0 calc(28 * var(--u)) 0 calc(18 * var(--u)); display: flex; align-items: center; gap: calc(26 * var(--u)); }
+.head { --u: max(min(1px, 100vw / 1024), 100vw / 1920); position: relative; overflow: hidden; height: calc(164 * var(--u)); background: #1a38d6 url(/encabezado.jpg) right center / auto 100% no-repeat; color: #fff; }
+.bar { height: 100%; padding: 0 calc(28 * var(--u)) 0 calc(26 * var(--u)); display: flex; align-items: center; gap: calc(26 * var(--u)); }
 .head-texto { flex: 1 1 auto; min-width: 0; }
-.logo { width: calc(128 * var(--u)); height: calc(128 * var(--u)); border: calc(6 * var(--u)) solid #fff; border-radius: 50%; background: #fff; flex: none; box-shadow: 0 4px 14px rgba(0,20,60,.35); }
+/* El logo y la foto miden lo mismo y llevan el mismo borde, en el sitio exacto del arte de Edward. */
+.logo { width: calc(143 * var(--u)); height: calc(143 * var(--u)); border: calc(6 * var(--u)) solid #fff; border-radius: 50%; background: #fff; flex: none; box-shadow: calc(7 * var(--u)) calc(7 * var(--u)) calc(16 * var(--u)) rgba(0,0,50,.5); }
 .foto-maestro { display: grid; place-items: center; background: #ffecc2; color: #0b2a5b; font-size: calc(40 * var(--u)); font-weight: 700; }
-.title { font-weight: 700; line-height: 1; letter-spacing: -.02em; text-shadow: 0 2px 10px rgba(0,20,90,.45); font-size: clamp(40 * var(--u), (100vw - 690px) / 8.6, 75px); }
+.title { font-weight: 700; line-height: 1; letter-spacing: -.02em; text-shadow: 0 2px 10px rgba(0,20,90,.45); font-size: clamp(40 * var(--u), (100vw - 713px) / 8.6, 75 * var(--u)); }
 .sub { margin: 8px 0 0 calc(4 * var(--u)); font-size: max(13px, 16 * var(--u)); }
 .subm { display: none; margin-top: 5px; font-size: 14px; }
-.who { position: absolute; top: 50%; right: 0; width: max(340 * var(--u), 17.7vw); transform: translateY(-50%); display: flex; align-items: center; gap: calc(16 * var(--u)); }
+.who { position: absolute; top: 50%; right: 0; width: calc(389.5 * var(--u)); transform: translateY(-50%); display: flex; align-items: center; gap: calc(16 * var(--u)); }
 .whotext { min-width: 0; padding-right: 8px; text-shadow: 0 1px 6px rgba(50,10,0,.6); }
 .who-nombre { font-size: max(14px, 20 * var(--u)); font-weight: 600; line-height: 1.15; }
 .who-codigo { font-size: max(12px, 16 * var(--u)); margin-top: 4px; }
@@ -191,6 +192,7 @@ h3.grupo { margin-top: 34px; }
 .formas { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
 .turno .escoge { margin: 0; background: #ffd23f; color: #0b1338; border-radius: 999px; padding: 10px 20px; font-size: 16px; font-weight: 600; }
 .comprobante { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 18px; background: #fff; border-radius: 20px; padding: 14px 20px; }
+.recibo-codigo { white-space: nowrap; padding-right: 16px !important; }
 .dos-tablas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; }
 .frase.sin-arriba { margin-top: 0 !important; }
 .entregado { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; margin-top: 22px; background: #eef0f6; border-radius: 16px; padding: 14px 20px; break-inside: avoid; }
@@ -297,6 +299,8 @@ h3.grupo { margin-top: 34px; }
   .title { font-size: 27px; max-width: 170px; }
   .sub, .whotext { display: none; }
   .subm { display: block; }
+  .logo { width: 76px; height: 76px; border-width: 4px; }
+  .who .logo { width: 66px; height: 66px; }
   .who { --u: .515625px; right: 12px; width: auto; }
   .bar { padding: 0 14px; gap: 14px; }
 }
