@@ -13,11 +13,11 @@ export type Persona = {
   languages: string | null; certifications: string | null; jobs: Trabajo[]; refs: Referencia[]; documents: Documento[];
 };
 export type Empleado = {
-  id: string; code: string; name: string; job: string | null; school: string; school_id: string; active: boolean; teaches: boolean;
+  id: string; code: string; name: string; photo?: string | null; job: string | null; school: string; school_id: string; active: boolean; teaches: boolean;
   access: Acceso; has_account: boolean; ended_on: string | null; classes: number;
 };
 export type Ficha = Persona & {
-  id: string; code: string; name: string; job: string | null; school: string; school_id: string; active: boolean; teaches: boolean;
+  id: string; code: string; name: string; photo_path: string | null; job: string | null; school: string; school_id: string; active: boolean; teaches: boolean;
   access: Acceso; has_account: boolean; work_email: string | null; contract_type: string | null; started_on: string | null;
   ended_on: string | null; end_reason: string | null; notes: { note: string; by: string; at: string }[];
 };

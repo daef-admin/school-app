@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import CambiarFoto from "@/components/CambiarFoto";
+import Foto from "@/components/Foto";
 import Guardando from "@/components/Guardando";
 import {
   ACCESOS, AvisoDorado, Campos, CONTRATOS, Datos, datosDe, ESTUDIOS, Evidencias, Experiencia, Lineas, NoCargo, opciones, PERSONALES, Pestanas, SI_NO, useEnvio,
   type Campo,
 } from "@/components/Piezas";
-import { explicar, fechaLarga, iniciales, type MisClases } from "@/lib/asistencia";
+import { explicar, fechaLarga, type MisClases } from "@/lib/asistencia";
 import {
   anotar, darDeBaja, diaDe, guardarEmpleado, reactivar, unirCuenta, verEmpleados, verFicha, verificar,
   type Avisos, type Empleado, type Ficha, type Valores,
@@ -20,9 +22,9 @@ const plano = (s: string) => s.trim().toLowerCase().normalize("NFD").replace(/[\
 const texto = (lista: { valor: string; texto: string }[], v: string) => lista.find((o) => o.valor === v)?.texto ?? v;
 const clases = (n: number) => `${n} ${n === 1 ? "clase" : "clases"}`;
 
-type Props = { datos: MisClases; avisos: Avisos | null; irSolicitudes: () => void; setSinGuardar: (v: boolean) => void; puedeSalir: () => boolean };
+type Props = { datos: MisClases; avisos: Avisos | null; cambio: () => void; irSolicitudes: () => void; setSinGuardar: (v: boolean) => void; puedeSalir: () => boolean };
 
-export default function Empleados({ datos, avisos, irSolicitudes, setSinGuardar, puedeSalir }: Props) {
+export default function Empleados({ datos, avisos, cambio, irSolicitudes, setSinGuardar, puedeSalir }: Props) {
   const [gente, setGente] = useState<Empleado[] | null>(null);
   const [errorCarga, setErrorCarga] = useState("");
   const [buscar, setBuscar] = useState("");
@@ -34,6 +36,7 @@ export default function Empleados({ datos, avisos, irSolicitudes, setSinGuardar,
   const [repetido, setRepetido] = useState("");
   const [saliendo, setSaliendo] = useState<{ dia: string; motivo: string } | null>(null);
   const [nota, setNota] = useState("");
+  const [conFoto, setConFoto] = useState(false);
   const [mensaje, setMensaje] = useState("");
   const { enviando, error, setError, enviar } = useEnvio();
 
@@ -120,9 +123,10 @@ export default function Empleados({ datos, avisos, irSolicitudes, setSinGuardar,
         {mensaje && <p role="status" className="ya-guardada">{mensaje}</p>}
         <section className="tarjeta">
           <div className="cabeza">
-            <div className={`foto grande${ficha.active ? "" : " fuera"}`} aria-hidden="true">{iniciales(ficha.name)}</div>
+            <Foto nombre={ficha.name} foto={ficha.photo_path} clase={`foto grande${ficha.active ? "" : " fuera"}`} />
             <div className="cabeza-texto"><h2>{ficha.name}</h2><p>{ficha.job}</p><p className="codigo">{ficha.code} · {ficha.school} · {ficha.active ? "Activo" : "De baja"}</p></div>
             <div className="fila-pills">
+              <button className="pill" onClick={() => { limpiar(); setConFoto(true); }}>{ficha.photo_path ? "Cambiar foto" : "Subir foto"}</button>
               <button className="pill" onClick={() => editar(ficha)}>Editar</button>
               {ficha.active ? <button className="pill" onClick={() => { limpiar(); setSaliendo({ dia: datos.today, motivo: "Renuncia" }); }}>Dar de baja</button>
                 : <button className="pill" onClick={() => guardar((f) => reactivar(f.id), "Está activo otra vez, con su mismo código. Falta darle acceso si lo necesita.")}>Reactivar</button>}
@@ -169,6 +173,8 @@ export default function Empleados({ datos, avisos, irSolicitudes, setSinGuardar,
             </div>
           )}
         </section>
+        {conFoto && <CambiarFoto quien={{ tipo: "staff", id: ficha.id, escuela: ficha.school_id, nombre: ficha.name, foto: ficha.photo_path }} cerrar={() => setConFoto(false)}
+          listo={async (m) => { setFicha(await verFicha(ficha.id)); setConFoto(false); setMensaje(m); cambio(); await cargar(); }} />}
         {enviando && <Guardando />}
       </>
     );
@@ -201,7 +207,7 @@ export default function Empleados({ datos, avisos, irSolicitudes, setSinGuardar,
         <section className="tarjeta lista" aria-label="Lista de empleados">
           {visibles.map((e) => (
             <div key={e.id} className="row">
-              <div className="persona"><div className={`foto${e.active ? "" : " fuera"}`} aria-hidden="true">{iniciales(e.name)}</div>
+              <div className="persona"><Foto nombre={e.name} foto={e.photo} clase={`foto${e.active ? "" : " fuera"}`} />
                 <div><div className="nombre">{e.name}</div><div className="codigo">{e.code}</div></div></div>
               <div className="periodo"><div className="cargo">{e.job}</div>
                 <div className="codigo">{[e.school, e.active ? e.classes > 0 && clases(e.classes) : e.ended_on && `Salió el ${fechaLarga(e.ended_on)}`, e.active && !e.has_account && "Sin cuenta"].filter(Boolean).join(" · ")}</div></div>

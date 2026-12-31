@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Foto from "@/components/Foto";
 import Guardando from "@/components/Guardando";
 import {
-  cancelarDia, explicar, fechaLarga, guardarAsistencia, horario, iniciales, verLista,
+  cancelarDia, explicar, fechaLarga, guardarAsistencia, horario, verLista,
   type Clase, type Estado, type Estudiante, type Marca, type MisClases, type Periodo,
 } from "@/lib/asistencia";
 
@@ -208,7 +209,7 @@ export default function Asistencia({ datos, sinGuardar, setSinGuardar, puedeSali
                   {lista.map((e) => (
                     <div key={e.id} className={`row${avisar && !e.status ? " miss" : ""}`}>
                       <div className="persona">
-                        <div className="foto" aria-hidden="true">{iniciales(e.name)}</div>
+                        <Foto nombre={e.name} foto={e.photo} />
                         <div><div className="nombre">{e.name}</div><div className="codigo">{e.code}</div></div>
                       </div>
                       <div className="opts" role="group" aria-label={`${e.name}, ${e.code}`}>
