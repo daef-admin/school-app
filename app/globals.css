@@ -19,19 +19,20 @@ h1, h2, p { margin: 0; }
 .campo { width: 100%; font-size: 16px; justify-content: flex-start; }
 input.campo { cursor: text; }
 
-/* Encabezado */
-.head { position: relative; overflow: hidden; height: 164px; background: #1a38d6 url(/encabezado.jpg) right center / cover no-repeat; color: #fff; }
-.bar { height: 100%; padding: 0 28px 0 18px; display: flex; align-items: center; gap: 26px; }
+/* Encabezado. Es uno solo para todas las pantallas. Todo se mide en --u: desde 1024 px vale 1 px, y en una ventana
+   más estrecha el conjunto entero se encoge parejo (logo, borde blanco, título, foto y nombre), sin cambiar de sitio. */
+.head { --u: min(1px, 100vw / 1024); position: relative; overflow: hidden; height: calc(164 * var(--u)); background: #1a38d6 url(/encabezado.jpg) right center / cover no-repeat; color: #fff; }
+.bar { height: 100%; padding: 0 calc(28 * var(--u)) 0 calc(18 * var(--u)); display: flex; align-items: center; gap: calc(26 * var(--u)); }
 .head-texto { flex: 1 1 auto; min-width: 0; }
-.logo { width: 128px; height: 128px; border: 6px solid #fff; border-radius: 50%; background: #fff; flex: none; box-shadow: 0 4px 14px rgba(0,20,60,.35); }
-.foto-maestro { display: grid; place-items: center; background: #ffecc2; color: #0b2a5b; font-size: 40px; font-weight: 700; }
-.title { font-weight: 700; line-height: 1; letter-spacing: -.02em; text-shadow: 0 2px 10px rgba(0,20,90,.45); font-size: clamp(40px, calc((100vw - 690px) / 8.6), 75px); }
-.sub { margin: 8px 0 0 4px; font-size: 16px; }
+.logo { width: calc(128 * var(--u)); height: calc(128 * var(--u)); border: calc(6 * var(--u)) solid #fff; border-radius: 50%; background: #fff; flex: none; box-shadow: 0 4px 14px rgba(0,20,60,.35); }
+.foto-maestro { display: grid; place-items: center; background: #ffecc2; color: #0b2a5b; font-size: calc(40 * var(--u)); font-weight: 700; }
+.title { font-weight: 700; line-height: 1; letter-spacing: -.02em; text-shadow: 0 2px 10px rgba(0,20,90,.45); font-size: clamp(40 * var(--u), (100vw - 690px) / 8.6, 75px); }
+.sub { margin: 8px 0 0 calc(4 * var(--u)); font-size: max(13px, 16 * var(--u)); }
 .subm { display: none; margin-top: 5px; font-size: 14px; }
-.who { position: absolute; top: 50%; right: 0; width: max(340px, 17.7vw); transform: translateY(-50%); display: flex; align-items: center; gap: 16px; }
-.whotext { text-shadow: 0 1px 6px rgba(50,10,0,.6); }
-.who-nombre { font-size: 20px; font-weight: 600; line-height: 1.15; }
-.who-codigo { font-size: 16px; margin-top: 4px; }
+.who { position: absolute; top: 50%; right: 0; width: max(340 * var(--u), 17.7vw); transform: translateY(-50%); display: flex; align-items: center; gap: calc(16 * var(--u)); }
+.whotext { min-width: 0; padding-right: 8px; text-shadow: 0 1px 6px rgba(50,10,0,.6); }
+.who-nombre { font-size: max(14px, 20 * var(--u)); font-weight: 600; line-height: 1.15; }
+.who-codigo { font-size: max(12px, 16 * var(--u)); margin-top: 4px; }
 
 .menu { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 12px max(24px, calc((100% - 1160px) / 2)); background: #fff; border-bottom: 1px solid #dbe2ea; }
 .menu .pill { flex: none; }
@@ -108,7 +109,33 @@ form.tarjeta > h3 { margin: 30px 0 14px; color: #001f7d; }
 .dorado { display: flex; gap: 14px; align-items: center; justify-content: space-between; background: #ffd23f; border-radius: 999px; padding: 8px 8px 8px 24px; margin-bottom: 20px; font-size: 18px; font-weight: 600; white-space: nowrap; }
 .dorado .pill { flex: none; }
 .solo-celular { display: none; }
-.title.largo { font-size: clamp(36px, calc((100vw - 640px) / 12), 62px); }
+
+/* Clases */
+.grupo { margin-top: 26px; }
+.grupo > .etiqueta { margin-bottom: 8px; }
+.abajo { margin: 0 0 16px; }
+.datos.sin-margen { margin: 0; }
+.titulo-tanda { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: baseline; justify-content: space-between; margin-top: 24px; font-size: 17px; color: #334155; }
+.titulo-tanda h2 { font-size: 26px; color: #0b1338; }
+.salones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-top: 18px; }
+.salon { font: inherit; font-size: 15px; color: inherit; text-align: left; border: 0; border-radius: 24px; background: #fff; padding: 20px 22px; min-height: 178px; cursor: pointer; display: flex; flex-direction: column; transition: box-shadow .15s; }
+.salon:hover { box-shadow: 0 0 0 2px #16a34a, 0 0 0 7px rgba(22,163,74,.16); }
+.salon:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.salon.libre { background: transparent; border: 2px dashed #b3bfd1; align-items: center; justify-content: center; text-align: center; gap: 6px; color: #334155; }
+.salon.libre:hover { background: #ecfdf5; border-color: #16a34a; }
+.salon .num { font-weight: 600; color: #1a38d6; }
+.salon-libre { font-size: 19px; font-weight: 600; color: #0b1338; }
+.salon-nivel { font-size: 23px; font-weight: 700; margin-top: 4px; }
+.salon-puestos { margin-top: auto; padding-top: 14px; font-weight: 600; }
+.cupo { display: block; margin-top: 6px; height: 10px; border-radius: 99px; background: #e3e8ef; overflow: hidden; }
+.cupo > span { display: block; height: 100%; border-radius: 99px; background: #1a38d6; }
+.cupo > .lleno { background: #a33109; }
+.codigo-clase { display: inline-block; margin-top: 10px; background: #fff; border-radius: 999px; padding: 10px 22px; font-size: 20px; font-weight: 700; letter-spacing: .02em; }
+.foto.mini { width: 52px; height: 52px; font-size: 17px; }
+.turno.todo { flex: 1 1 100%; margin-top: 4px; }
+.row.marca { flex-wrap: nowrap; gap: 14px; cursor: pointer; font-weight: 400; }
+.marca input { width: 26px; height: 26px; margin: 0; flex: none; accent-color: #1a38d6; }
+.marca .nombre, .marca .codigo { display: block; }
 
 /* Avisos y resultado */
 .aviso { margin-top: 20px; background: #ffd23f; border-radius: 20px; padding: 16px 24px; font-size: 17px; }
@@ -194,14 +221,13 @@ form.tarjeta > h3 { margin: 30px 0 14px; color: #001f7d; }
   .hoja thead th { padding-top: 18px; }
 }
 
-@media (max-width: 900px) {
-  .head { height: 104px; background-position: 79% center; }
-  .logo { width: 76px; height: 76px; }
-  .title, .title.largo { font-size: 27px; }
+/* Celular: el mismo encabezado, con el nombre debajo del título. */
+@media (max-width: 560px) {
+  .head { --u: .59375px; height: 104px; background-position: 79% center; }
+  .title { font-size: 27px; max-width: 170px; }
   .sub, .whotext { display: none; }
   .subm { display: block; }
-  .who { right: 12px; width: auto; }
-  .who .logo { width: 66px; height: 66px; border-width: 4px; font-size: 22px; }
+  .who { --u: .515625px; right: 12px; width: auto; }
   .bar { padding: 0 14px; gap: 14px; }
 }
 @media (max-width: 700px) {
@@ -210,6 +236,7 @@ form.tarjeta > h3 { margin: 30px 0 14px; color: #001f7d; }
   .menu { padding: 10px 16px; }
   .save { width: 100%; }
   .row .ver { width: 100%; }
+  .pasos { flex-direction: column; }
   .foto.grande { width: 84px; height: 84px; font-size: 28px; }
   .hoja { overflow-x: auto; }
   .columnas.muchas b { display: none; }
@@ -219,5 +246,5 @@ form.tarjeta > h3 { margin: 30px 0 14px; color: #001f7d; }
   .linea { grid-template-columns: 1fr 96px; }
   .linea .riel { grid-column: 1 / -1; order: 3; }
 }
-@media (max-width: 560px) { .title { max-width: 150px; } .title.largo { max-width: 170px; } .dorado { font-size: 16px; } .solo-ancho { display: none; } .solo-celular { display: inline; } }
+@media (max-width: 560px) { .dorado { font-size: 16px; } .solo-ancho { display: none; } .solo-celular { display: inline; } }
 @media (prefers-reduced-motion: reduce) { .giro { animation: none; } .pill { transition: none; } }

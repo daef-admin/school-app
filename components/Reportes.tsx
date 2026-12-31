@@ -68,7 +68,7 @@ export default function Reportes({ datos, inicio }: { datos: MisClases; inicio: 
   }, [claseId, de, a]);
   useEffect(() => { void cargar(); }, [cargar]);
 
-  const clase = datos.classes.find((c) => c.id === claseId);
+  const clase = [...datos.classes, ...(datos.closed ?? [])].find((c) => c.id === claseId);
   if (!clase) return <section className="tarjeta vacia"><h2>Todavía no tienes clases asignadas</h2><p>Habla con la administración de tu escuela.</p></section>;
 
   const totales = ESTADOS.map((e) => ({ ...e, n: (reporte?.students ?? []).reduce((s, f) => s + f[e.columna], 0) }));
@@ -106,6 +106,7 @@ export default function Reportes({ datos, inicio }: { datos: MisClases; inicio: 
             <label htmlFor="clase-r">Clase</label>
             <select id="clase-r" className="pill campo" value={claseId} onChange={(e) => setClaseId(e.target.value)}>
               {datos.classes.map((c) => <option key={c.id} value={c.id}>{nombre(c)}</option>)}
+              {!!datos.closed?.length && <optgroup label="Clases cerradas">{datos.closed.map((c) => <option key={c.id} value={c.id}>{nombre(c)}</option>)}</optgroup>}
             </select>
           </div>
           <div className="control tipos" role="group" aria-label="Periodo">

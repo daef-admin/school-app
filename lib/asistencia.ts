@@ -8,7 +8,7 @@ export type Clase = {
 };
 export type Escuela = { id: string; name: string };
 export type MisClases = {
-  staff: { name: string; code: string } | null; today: string; classes: Clase[];
+  staff: { name: string; code: string } | null; today: string; classes: Clase[]; closed?: Clase[];
   admin_all: boolean; admin_schools: Escuela[];
 };
 export type Periodo = { name: string; starts_on: string; ends_on: string };
@@ -89,6 +89,14 @@ const FRASES: Record<string, string> = {
   BAD_LINK: "El enlace debe empezar con https://",
   NO_ACCOUNT_YET: "Todavía no existe una cuenta con ese correo.",
   ALREADY_LINKED: "Esa cuenta ya está unida a un empleado.",
+  CLASS_INCOMPLETE: "Falta la tanda, el nivel, el maestro, el salón o la fecha.",
+  ROOM_TAKEN: "Ese salón ya está ocupado a esa hora. Escoge otro.",
+  TEACHER_BUSY: "Ese maestro ya tiene una clase a esa hora. Escoge otro.",
+  CLASS_FULL: "No hay puestos para todos. La lista se actualizó: revisa cuántos quedan.",
+  CLASS_CLOSED: "Esta clase ya está cerrada.",
+  SEATS_LEFT: "Todavía hay puestos en esta clase. Añade al estudiante directamente.",
+  LIST_CHANGED: "La lista de esta clase cambió mientras la mirabas. Ya está actualizada.",
+  NO_STUDENTS: "Marca al menos un estudiante.",
   WRONG_STEP: "Esta solicitud cambió mientras la mirabas. Vuelve a la lista y ábrela otra vez.",
 };
 
@@ -99,6 +107,8 @@ export function explicar(error: unknown): string {
   if (texto.includes("BAD_DATES")) return "La fecha final no puede ser antes de la inicial.";
   if (texto.includes("FUTURE_DATE")) return "No se puede pasar lista de un día que todavía no llega.";
   if (texto.includes("UNMARKED_STUDENTS")) return "La lista de la clase cambió. Recarga la página para ver a todos.";
+  const ocupado = texto.match(/STUDENT_BUSY\|([^\n]+)/);
+  if (ocupado) return ocupado[1];
   for (const [clave, frase] of Object.entries(FRASES)) if (texto.includes(clave)) return frase;
   return "Revisa tu conexión a internet y vuelve a intentarlo.";
 }
