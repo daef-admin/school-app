@@ -1,0 +1,53 @@
+import { llamar } from "@/lib/asistencia";
+import { supabase } from "@/lib/supabase";
+
+// Las fotos viven en un almacén privado. No usamos enlaces: cada foto se pide con la cuenta de quien está mirando
+// y la base decide si puede verla. Aquí solo se recuerdan mientras la página está abierta.
+export type Quien = { tipo: "staff" | "student"; id: string; escuela: string; nombre: string; foto: string | null };
+
+const guardadas = new Map<string, Promise<string>>();
+
+export function verFoto(ruta: string): Promise<string> {
+  const ya = guardadas.get(ruta);
+  if (ya) return ya;
+  const pedida = (async () => {
+    if (!supabase) throw new Error("SIN_CONEXION");
+    const { data, error } = await supabase.storage.from("photos").download(ruta);
+    if (error || !data) throw new Error("SIN_FOTO");
+    return URL.createObjectURL(data);
+  })();
+  guardadas.set(ruta, pedida);
+  // Si falla, se olvida, para poder pedirla otra vez.
+  pedida.catch(() => { if (guardadas.get(ruta) === pedida) guardadas.delete(ruta); });
+  return pedida;
+}
+
+function olvidar(ruta: string) {
+  guardadas.get(ruta)?.then((u) => URL.revokeObjectURL(u)).catch(() => undefined);
+  guardadas.delete(ruta);
+}
+export const olvidarFotos = () => { for (const ruta of [...guardadas.keys()]) olvidar(ruta); };
+
+async function borrar(ruta: string | null) {
+  if (ruta) await supabase?.storage.from("photos").remove([ruta]).catch(() => undefined);
+}
+
+// Primero sube el archivo, después lo pone en la persona y al final borra el anterior: si algo falla, no se pierde la foto que había.
+export async function ponerFoto(q: Quien, imagen: Blob): Promise<void> {
+  if (!supabase) throw new Error("SIN_CONEXION");
+  const ruta = `${q.escuela}/${q.tipo}/${q.id}/${crypto.randomUUID()}.jpg`;
+  const { error } = await supabase.storage.from("photos").upload(ruta, imagen, { contentType: "image/jpeg" });
+  if (error) throw new Error(error.message);
+  let anterior: string | null;
+  try {
+    anterior = await llamar<string | null>("set_photo", { p_kind: q.tipo, p_person: q.id, p_path: ruta });
+  } catch (e) {
+    await borrar(ruta);
+    throw e;
+  }
+  await borrar(anterior);
+}
+
+export async function quitarFoto(q: Quien): Promise<void> {
+  await borrar(await llamar<string | null>("set_photo", { p_kind: q.tipo, p_person: q.id, p_path: null }));
+}

@@ -6,10 +6,12 @@ import Calendario from "@/components/Calendario";
 import Clases from "@/components/Clases";
 import Empleados from "@/components/Empleados";
 import Entrevistas from "@/components/Entrevistas";
+import Foto from "@/components/Foto";
 import { AvisoDorado } from "@/components/Piezas";
 import Reportes, { type Inicio } from "@/components/Reportes";
 import Solicitudes from "@/components/Solicitudes";
-import { explicar, iniciales, misClases, type MisClases } from "@/lib/asistencia";
+import { explicar, misClases, type MisClases } from "@/lib/asistencia";
+import { olvidarFotos } from "@/lib/fotos";
 import { verAvisos, type Avisos } from "@/lib/personal";
 import { supabase } from "@/lib/supabase";
 
@@ -53,6 +55,8 @@ export default function Sistema() {
     }
   }, []);
   useEffect(() => { void cargar(); }, [cargar]);
+  // Al salir de la cuenta no queda ninguna foto en la memoria del navegador.
+  useEffect(() => olvidarFotos, []);
   useEffect(() => {
     if (!sinGuardar) return;
     const frenar = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -63,7 +67,7 @@ export default function Sistema() {
   const puedeSalir = () => !sinGuardar || window.confirm("Tienes cambios sin guardar. ¿Quieres salir y perderlos?");
   // Los avisos no detienen la pantalla: si fallan, se quedan los de antes.
   const refrescarAvisos = useCallback(() => { verAvisos().then(setAvisos).catch(() => undefined); }, []);
-  // Al crear, cambiar o cerrar una clase, Asistencia y Reportes reciben la lista nueva.
+  // Al cambiar una clase, Asistencia y Reportes reciben la lista nueva; al cambiar una foto, el encabezado.
   const refrescarClases = useCallback(() => { misClases().then(setDatos).catch(() => undefined); }, []);
   const ir = (p: string) => { setSinGuardar(false); setInicio(null); setPantalla(p); };
   const persona = datos?.staff ?? (entrevistador ? { name: entrevistador, code: "DAEF" } : null);
@@ -83,7 +87,7 @@ export default function Sistema() {
           </div>
           {persona && (
             <div className="who">
-              <div className="logo foto-maestro" aria-hidden="true">{iniciales(persona.name)}</div>
+              <Foto nombre={persona.name} foto={datos?.staff?.photo} clase="logo foto-maestro" />
               <div className="whotext"><div className="who-nombre">{persona.name}</div><div className="who-codigo">{persona.code}</div></div>
             </div>
           )}
@@ -114,7 +118,7 @@ export default function Sistema() {
         {datos && pendientes > 0 && pantalla !== "Entrevistas" && (
           <AvisoDorado boton="Ver entrevistas" ir={() => { if (puedeSalir()) ir("Entrevistas"); }} largo={`Tienes ${pendientes} ${pendientes === 1 ? "entrevista pendiente" : "entrevistas pendientes"}`} corto={`Tienes ${pendientes} ${pendientes === 1 ? "entrevista" : "entrevistas"}`} />
         )}
-        {datos && pantalla === "Empleados" && <Empleados datos={datos} avisos={avisos} irSolicitudes={() => ir("Solicitudes")} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
+        {datos && pantalla === "Empleados" && <Empleados datos={datos} avisos={avisos} cambio={refrescarClases} irSolicitudes={() => ir("Solicitudes")} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Solicitudes" && <Solicitudes datos={datos} cambio={refrescarAvisos} irEmpleados={() => ir("Empleados")} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Clases" && <Clases cambio={refrescarClases} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Entrevistas" && <Entrevistas cambio={refrescarAvisos} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}

@@ -3,14 +3,14 @@ import { horario, llamar } from "@/lib/asistencia";
 export type Tanda = { id: string; name: string; days: number[]; time: string; end_time: string };
 export type EscuelaClases = { id: string; code: string; name: string; rooms: number; seats: number | null; slots: Tanda[] };
 export type Nivel = { id: string; code: string; name: string; subject: string; cefr: string | null };
-export type Maestro = { id: string; school_id: string; code: string; name: string };
+export type Maestro = { id: string; school_id: string; code: string; name: string; photo?: string | null };
 export type ClaseTablero = {
   id: string; school_id: string; code: string; level_id: string; slot_id: string | null; room: string | null; capacity: number | null; starts_on: string | null;
-  teacher_id: string | null; teacher: string | null; teacher_active: boolean; taken: number; waiting: number;
+  teacher_id: string | null; teacher: string | null; teacher_photo?: string | null; teacher_active: boolean; taken: number; waiting: number;
 };
 export type Tablero = { schools: EscuelaClases[]; levels: Nivel[]; teachers: Maestro[]; classes: ClaseTablero[] };
 export type Ocupado = { level: string; subject: string; slot: string | null; same_subject: boolean };
-export type Alumno = { id: string; code: string; name: string };
+export type Alumno = { id: string; code: string; name: string; photo?: string | null };
 export type Espera = Alumno & { busy: Ocupado | null };
 export type Retirado = Espera & { reason: string | null; on: string | null };
 export type ListaClase = { students: Alumno[]; waiting: Espera[]; left: Retirado[] };

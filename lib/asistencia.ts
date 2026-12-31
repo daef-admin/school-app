@@ -8,13 +8,13 @@ export type Clase = {
 };
 export type Escuela = { id: string; name: string };
 export type MisClases = {
-  staff: { name: string; code: string } | null; today: string; classes: Clase[]; closed?: Clase[];
+  staff: { name: string; code: string; photo?: string | null } | null; today: string; classes: Clase[]; closed?: Clase[];
   admin_all: boolean; admin_schools: Escuela[];
 };
 export type Periodo = { name: string; starts_on: string; ends_on: string };
 export type PeriodoCalendario = Periodo & { id: string; school: string | null; can_edit: boolean };
 
-export type Estudiante = { id: string; code: string; name: string; status: Estado | null; notes: string | null };
+export type Estudiante = { id: string; code: string; name: string; photo?: string | null; status: Estado | null; notes: string | null };
 export type Lista = {
   status: "held" | "cancelled" | null; cancel_reason: string | null; cancel_notes: string | null; break: Periodo | null; students: Estudiante[];
 };
@@ -97,6 +97,7 @@ const FRASES: Record<string, string> = {
   SEATS_LEFT: "Todavía hay puestos en esta clase. Añade al estudiante directamente.",
   LIST_CHANGED: "La lista de esta clase cambió mientras la mirabas. Ya está actualizada.",
   NO_STUDENTS: "Marca al menos un estudiante.",
+  BAD_PHOTO: "No se pudo poner esa foto. Escógela otra vez.",
   WRONG_STEP: "Esta solicitud cambió mientras la mirabas. Vuelve a la lista y ábrela otra vez.",
 };
 

@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import CambiarFoto from "@/components/CambiarFoto";
+import Foto from "@/components/Foto";
 import Guardando from "@/components/Guardando";
 import { Datos, NoCargo, Pestanas, useEnvio } from "@/components/Piezas";
-import { explicar, fechaLarga, iniciales } from "@/lib/asistencia";
+import { explicar, fechaLarga } from "@/lib/asistencia";
 import {
   anotarEspera, cerrarClase, cuandoEs, guardarClase, inscribir, materia, mover, nombreNivel, porQueNo, quitarEspera, retirar, seCruzan, verCandidatos, verDestinos,
   verListaClase, verTablero,
@@ -42,6 +44,7 @@ export default function Clases({ cambio, setSinGuardar, puedeSalir }: Props) {
   const [marcados, setMarcados] = useState<string[]>([]);
   const [buscar, setBuscar] = useState("");
   const [accion, setAccion] = useState<Accion | null>(null);
+  const [conFoto, setConFoto] = useState<Alumno | null>(null);
   const [cerrando, setCerrando] = useState(false);
   const [mensaje, setMensaje] = useState("");
   const { enviando, error, setError, enviar } = useEnvio();
@@ -190,7 +193,7 @@ export default function Clases({ cambio, setSinGuardar, puedeSalir }: Props) {
                       <label key={g.id} className="row marca">
                         <input type="checkbox" checked={si} disabled={!espera && !si && n >= quedan}
                           onChange={() => { setError(""); setMarcados(si ? marcados.filter((x) => x !== g.id) : [...marcados, g.id]); }} />
-                        <span className="foto mini" aria-hidden="true">{iniciales(g.name)}</span>
+                        <Foto nombre={g.name} foto={g.photo} clase="foto mini" />
                         <span className="linea-texto"><span className="nombre">{g.name}</span><span className="codigo">{g.code}{g.waiting && ". En lista de espera"}</span></span>
                       </label>
                     );
@@ -244,7 +247,10 @@ export default function Clases({ cambio, setSinGuardar, puedeSalir }: Props) {
           {error && !accion && <p role="alert" className="alerta">{error}</p>}
           {lista.students.map((s) => (
             <div key={s.id} className="row">
-              <div className="persona"><div className="foto mini" aria-hidden="true">{iniciales(s.name)}</div><div><div className="nombre">{s.name}</div><div className="codigo">{s.code}</div></div></div>
+              <div className="persona"><button className="boton-foto" aria-label={`${s.photo ? "Cambiar" : "Subir"} la foto de ${s.name}`} title={s.photo ? "Cambiar foto" : "Subir foto"} onClick={() => { limpiar(); setConFoto(s); }}>
+                <Foto nombre={s.name} foto={s.photo} clase="foto mini" />
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="12" fill="#1a38d6" /><path d="M8.6 8.4 9.7 7h4.6l1.1 1.4H17a1.4 1.4 0 0 1 1.4 1.4v5.4a1.4 1.4 0 0 1-1.4 1.4H7a1.4 1.4 0 0 1-1.4-1.4V9.8A1.4 1.4 0 0 1 7 8.4z" fill="#fff" /><circle cx="12" cy="12.4" r="2.3" fill="#1a38d6" /></svg>
+              </button><div><div className="nombre">{s.name}</div><div className="codigo">{s.code}</div></div></div>
               <button className="pill" aria-label={`Mover o retirar a ${s.name}`} aria-expanded={accion?.alumno.id === s.id}
                 onClick={() => void enviar(async () => { limpiar(); setAccion({ alumno: s, destinos: await verDestinos(clase.id, s.id), destino: "", motivo: "" }); })}>Mover o retirar</button>
               {accion?.alumno.id === s.id && (
@@ -309,6 +315,8 @@ export default function Clases({ cambio, setSinGuardar, puedeSalir }: Props) {
             </div>
           )}
         </section>
+        {conFoto && <CambiarFoto quien={{ tipo: "student", id: conFoto.id, escuela: clase.school_id, nombre: conFoto.name, foto: conFoto.photo ?? null }} cerrar={() => setConFoto(null)}
+          listo={async (m) => { setLista(await verListaClase(clase.id)); setConFoto(null); setMensaje(m); }} />}
         {enviando && <Guardando />}
       </>
     );
@@ -348,7 +356,7 @@ export default function Clases({ cambio, setSinGuardar, puedeSalir }: Props) {
                 <button key={s} className="salon" onClick={() => abrir(c.id)}>
                   <span className="salon-arriba">
                     <span className="salon-texto"><span className="num">{s}</span><span className="salon-nivel">{nombreNivel(nivel(c))}</span><span className="cargo">{c.teacher_active ? c.teacher : "Falta asignarle maestro"}</span><span className="codigo">{c.code}</span></span>
-                    <span className={`foto salon-foto${c.teacher_active ? "" : " fuera"}`} aria-hidden="true">{c.teacher_active && c.teacher ? iniciales(c.teacher) : "?"}</span>
+                    <Foto nombre={c.teacher ?? ""} foto={c.teacher_active ? c.teacher_photo : null} letras={c.teacher_active && c.teacher ? undefined : "?"} clase={`foto salon-foto${c.teacher_active ? "" : " fuera"}`} />
                   </span>
                   <span className="salon-puestos">{c.taken} de {cupo(c)} puestos{llena && ", llena"}{c.waiting > 0 && ` · ${c.waiting} en espera`}</span>
                   <span className="cupo"><span className={llena ? "lleno" : undefined} style={{ width: `${Math.min(100, (c.taken / (cupo(c) || 1)) * 100)}%` }} /></span>

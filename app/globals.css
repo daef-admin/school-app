@@ -143,6 +143,30 @@ form.tarjeta > h3 { margin: 30px 0 14px; color: #001f7d; }
 .disponibles .vacio { margin: 0; padding: 16px 0; }
 .marca .nombre, .marca .codigo { display: block; }
 
+/* Fotos. La foto cubre las iniciales sin cambiar el tamaño del círculo. */
+.retrato { position: relative; overflow: hidden; }
+.retrato img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.foto.fuera img { filter: grayscale(1); opacity: .7; }
+.boton-foto { position: relative; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; font: inherit; cursor: pointer; transition: box-shadow .15s; }
+.boton-foto svg { position: absolute; right: -4px; bottom: -4px; border: 2px solid #fff; border-radius: 50%; box-sizing: content-box; }
+.boton-foto:hover { box-shadow: 0 0 0 5px rgba(26,56,214,.22); }
+.boton-foto:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+.ventana { border: 0; border-radius: 28px; padding: 30px 28px; width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 24px); color: #0b1338; text-align: center; box-shadow: 0 20px 60px rgba(0,10,50,.4); }
+.ventana::backdrop { background: rgba(11,19,56,.55); }
+.ventana h2 { font-size: 28px; line-height: 1.15; }
+.ventana h2 + p { margin-top: 4px; font-size: 17px; color: #334155; }
+.foto.enorme { width: 220px; height: 220px; font-size: 68px; margin: 22px auto 8px; }
+.recorte { position: relative; overflow: hidden; width: min(280px, 70vw); aspect-ratio: 1; margin: 22px auto 0; border-radius: 50%; background: #eef0f6; box-shadow: 0 0 0 6px #fff, 0 0 0 8px #c3cddb; cursor: grab; touch-action: none; user-select: none; }
+.recorte:active { cursor: grabbing; }
+.recorte:focus-visible { outline: 3px solid #f59e0b; outline-offset: 10px; }
+.recorte img { position: absolute; max-width: none; transform: translate(-50%, -50%); pointer-events: none; }
+.ayuda-foto { margin-top: 20px; font-size: 16px; color: #334155; }
+.acercar { display: flex; align-items: center; gap: 14px; min-height: 44px; margin-top: 4px; font-size: 16px; }
+.acercar input { flex: 1; height: 28px; accent-color: #1a38d6; }
+.ventana .botones { margin-top: 22px; }
+.ventana .save { width: 100%; }
+.ventana .alerta { text-align: left; }
+
 /* Avisos y resultado */
 .aviso { margin-top: 20px; background: #ffd23f; border-radius: 20px; padding: 16px 24px; font-size: 17px; }
 .aviso-titulo { font-size: 19px; font-weight: 700; margin-bottom: 2px; }
