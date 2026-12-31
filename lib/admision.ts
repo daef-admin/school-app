@@ -1,4 +1,5 @@
 import { llamar } from "@/lib/asistencia";
+import { supabase } from "@/lib/supabase";
 import type { Tanda } from "@/lib/clases";
 import type { Evento } from "@/lib/personal";
 import { pedir } from "@/lib/visitante";
@@ -35,6 +36,21 @@ export const corregirAdmision = (id: string, f: FormaAdmision) => llamar<void>("
 export const aprobarAdmision = (id: string, estudiante: string | null, confirmar: boolean) => llamar<Aprobado>("accept_admission", { p_id: id, p_student: estudiante, p_confirm: confirmar });
 export const verFormulariosAdmision = () => llamar<{ id: string; name: string; open: boolean }[]>("admission_form_status");
 export const abrirAdmision = (escuela: string, abierto: boolean) => llamar<void>("open_admission_form", { p_school: escuela, p_open: abierto });
+
+// Para encontrar a quien estudió antes, aunque la familia haya escrito el nombre de otra forma.
+export async function buscarEstudiantes(escuela: string, texto: string): Promise<Parecido[]> {
+  if (!supabase) throw new Error("SIN_CONEXION");
+  const { data, error } = await supabase.from("students").select("id, student_code, full_name, status").eq("school_id", escuela).order("student_code").limit(5000);
+  if (error) throw new Error(error.message);
+  const palabras = plano(texto).split(" ");
+  return ((data ?? []) as { id: string; student_code: string; full_name: string; status: string }[])
+    .filter((s) => palabras.every((p) => plano(`${s.full_name} ${s.student_code}`).includes(p))).slice(0, 10)
+    .map((s) => ({ id: s.id, code: s.student_code, name: s.full_name, birth_date: null, active: s.status === "active" }));
+}
+const plano = (s: string) => s.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
+// Dos solicitudes sin resolver con el mismo nombre y la misma fecha de nacimiento son de la misma persona.
+export const repetida = (x: Admision, todas: Admision[]) => ["new", "visit", "waiting"].includes(x.stage)
+  && todas.some((y) => y.id !== x.id && y.stage !== "declined" && y.school === x.school && y.birth_date === x.birth_date && plano(y.name) === plano(x.name));
 
 export function formaDe(d: DetalleAdmision): FormaAdmision {
   const f = { ...VACIA } as Record<string, unknown>;

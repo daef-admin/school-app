@@ -7,7 +7,7 @@ import Foto, { BotonFoto } from "@/components/Foto";
 import Guardando from "@/components/Guardando";
 import { Campos, Datos, Lineas, NoCargo, opciones, Pestanas, Texto, useEnvio } from "@/components/Piezas";
 import {
-  abrirAdmision, aprobarAdmision, corregirAdmision, edad, falta, formaDe, moverAdmision, nombresMaterias, RELIGIONES, verAdmision, verAdmisiones, verFormulariosAdmision,
+  abrirAdmision, aprobarAdmision, buscarEstudiantes, corregirAdmision, edad, falta, formaDe, moverAdmision, nombresMaterias, RELIGIONES, repetida, verAdmision, verAdmisiones, verFormulariosAdmision,
   type Admision, type DetalleAdmision, type EtapaAdmision, type FormaAdmision, type Parecido,
 } from "@/lib/admision";
 import { explicar, fechaLarga } from "@/lib/asistencia";
@@ -18,7 +18,7 @@ const GRUPOS: { valor: EtapaAdmision; texto: string }[] = [{ valor: "new", texto
 const PASOS = ["Solicitud", "Visita", "Estudiante"];
 const PARTES = [{ valor: "estudiante", texto: "Estudiante" }, { valor: "familia", texto: "Familia" }, { valor: "estudios", texto: "Estudios" }, { valor: "permisos", texto: "Permisos" }, { valor: "historial", texto: "Historial" }];
 const EVENTOS: Record<string, string> = { received: "Solicitud recibida", invited: "Visita a la academia", tested: "Examen de nivel", note: "Nota", corrected: "Datos corregidos", waiting: "Se le comunicó que queda en espera",
-  declined: "Se le comunicó que no fue admitido", resumed: "Se retomó la solicitud", accepted: "Estudiante creado", returned: "Volvió con su mismo código" };
+  declined: "Se le comunicó que no fue admitido", resumed: "Se retomó la solicitud", accepted: "Estudiante creado", returned: "Reingreso con su mismo código" };
 const historia = (e: Evento) => ({ a: [EVENTOS[e.kind] ?? e.kind, e.detail && e.kind === "invited" ? diaYHora(cuando(e.detail.slice(0, 10), e.detail.slice(11, 16))) : e.detail].filter(Boolean).join(": "), b: `${e.by}, ${diaYHora(e.at)}` });
 const siNo = (x: boolean | null) => (x ? "Sí" : "No");
 
@@ -34,6 +34,7 @@ export default function Admisiones({ cambio, irClases, setSinGuardar, puedeSalir
   const [corrige, setCorrige] = useState<FormaAdmision | null>(null);
   const [respuesta, setRespuesta] = useState<"wait" | "decline" | null>(null);
   const [parecidos, setParecidos] = useState<Parecido[] | null>(null);
+  const [buscando, setBuscando] = useState(false);
   const [conFoto, setConFoto] = useState(false);
   const [mensaje, setMensaje] = useState("");
   const { enviando, error, setError, enviar } = useEnvio();
@@ -46,8 +47,8 @@ export default function Admisiones({ cambio, irClases, setSinGuardar, puedeSalir
 
   function mostrar(d: DetalleAdmision) {
     const cita = partesDe(d.visit_at);
-    setA(d); setCorrige(null); setRespuesta(null); setParecidos(null); setSinGuardar(false);
-    setV({ fecha: cita.fecha, hora: cita.hora, result: d.test_result ?? "", note: "", method: "WhatsApp", reason: "" });
+    setA(d); setCorrige(null); setRespuesta(null); setParecidos(null); setBuscando(false); setSinGuardar(false);
+    setV({ buscar: "", fecha: cita.fecha, hora: cita.hora, result: d.test_result ?? "", note: "", method: "WhatsApp", reason: "" });
   }
   const abrir = (id: string) => void enviar(async () => { setMensaje(""); mostrar(await verAdmision(id)); setParte("estudiante"); });
   const poner = (k: string, x: string) => { setV((y) => ({ ...y, [k]: x })); setError(""); };
@@ -57,7 +58,7 @@ export default function Admisiones({ cambio, irClases, setSinGuardar, puedeSalir
     if (!a) return;
     setMensaje("");
     const r = await aprobarAdmision(a.id, estudiante, confirmar);
-    if (r.same) return setParecidos(r.same);
+    if (r.same) { setBuscando(false); return setParecidos(r.same); }
     await despues(a.id, estudiante ? `${a.full_name} está activo otra vez, con su código ${r.code}.` : `${a.full_name} ya es estudiante. Su código es ${r.code}.`);
   });
   const guardarCorreccion = () => {
@@ -88,10 +89,12 @@ export default function Admisiones({ cambio, irClases, setSinGuardar, puedeSalir
             <div className="turno">
               {parecidos ? (
                 <>
-                  <h3>¿Es la misma persona?</h3><p>Ya hay alguien con ese nombre o esa cédula. Si es la misma persona, conserva su código y su historial.</p>
+                  <h3>{buscando ? "Solicitar reingreso" : "¿Es la misma persona?"}</h3><p>{buscando ? "Busca al estudiante por su nombre o su código anterior." : "Ya hay alguien con ese nombre o esa cédula."} Si es la misma persona, conserva su código y su historial.</p>
+                  {buscando && <div className="controles arriba"><div className="control ancho"><label htmlFor="antes">Nombre o código</label><input id="antes" type="search" className="pill campo" value={v.buscar} onChange={(e) => poner("buscar", e.target.value)} /></div>
+                    <button className="pill" disabled={!v.buscar?.trim()} onClick={() => void enviar(async () => { const r = await buscarEstudiantes(a.school_id, v.buscar); setParecidos(r); if (!r.length) setError("No encontré a nadie con ese nombre o código. Prueba con una sola palabra."); })}>Buscar</button></div>}
                   {parecidos.map((p) => <div key={p.id} className="row"><div className="periodo"><div className="nombre">{p.name}</div><div className="codigo">{[p.code, p.birth_date && `Nació el ${fechaLarga(p.birth_date)}`, p.active ? "Activo" : "Inactivo"].filter(Boolean).join(" · ")}</div></div>
                     <button className="pill nav" onClick={() => aprobar(p.id, false)}>Sí, es {p.code}</button></div>)}
-                  <div className="fila-pills arriba"><button className="pill" onClick={() => aprobar(null, true)}>No, es otra persona</button><button className="pill" onClick={() => setParecidos(null)}>Cancelar</button></div>
+                  <div className="fila-pills arriba">{!buscando && <button className="pill" onClick={() => aprobar(null, true)}>No, es otra persona</button>}<button className="pill" onClick={() => { setParecidos(null); setBuscando(false); setError(""); }}>Cancelar</button></div>
                 </>
               ) : respuesta ? (
                 <>
@@ -104,7 +107,7 @@ export default function Admisiones({ cambio, irClases, setSinGuardar, puedeSalir
                 <>
                   <h3>{a.stage === "new" ? "Revisa los datos e invita a la academia" : `Visita: ${diaYHora(a.visit_at!)}`}</h3>
                   <p>{a.stage === "new" ? "Si todo está bien, ponle fecha a la visita y avísale." : "Cuando venga, cobra la inscripción y crea al estudiante. Después le tomas la foto."}</p>
-                  {a.returning_student && <p className="recado">Dice que ya estudió aquí. Al inscribirlo, el sistema busca si ya tiene código.</p>}
+                  {a.returning_student && <p className="recado">Dice que ya estudió aquí. Usa <b>Solicitar reingreso</b> para que conserve su código.</p>}
                   {a.wants_test && !a.test_result && <p className="recado">Pidió un examen de nivel.</p>}
                   <div className="arriba"><Campos valores={v} cambiar={poner} campos={[{ clave: "fecha", texto: "Fecha de la visita", tipo: "date" }, { clave: "hora", texto: "Hora", tipo: "time" }, ...(a.experience ? [{ clave: "result", texto: "Resultado del examen de nivel" }] : [])]} /></div>
                   <div className="fila-pills arriba">
@@ -112,7 +115,7 @@ export default function Admisiones({ cambio, irClases, setSinGuardar, puedeSalir
                     {a.experience && <button className="pill" disabled={!v.result?.trim()} onClick={() => mover("test", { result: v.result }, "Resultado guardado.")}>Guardar resultado</button>}
                     <button className="pill" onClick={() => void copiar(invitacion, "Mensaje copiado.")}>Copiar invitación</button>
                   </div>
-                  <div className="fila-pills arriba"><button className="pill save" onClick={() => aprobar(null, false)}>Crear estudiante</button><button className="pill alto" onClick={() => setRespuesta("wait")}>Dejar en espera</button><button className="pill alto" onClick={() => setRespuesta("decline")}>No admitir</button></div>
+                  <div className="fila-pills arriba"><button className="pill save" onClick={() => aprobar(null, false)}>Crear estudiante</button><button className="pill alto" onClick={() => { setError(""); setBuscando(true); setParecidos([]); }}>Solicitar reingreso</button><button className="pill alto" onClick={() => setRespuesta("wait")}>Dejar en espera</button><button className="pill alto" onClick={() => setRespuesta("decline")}>No admitir</button></div>
                 </>
               ) : a.stage === "accepted" ? (
                 <><h3>Ya es estudiante: {a.student_code}</h3><p>{a.photo ? "Lo que sigue es ponerlo en una clase. Sale de primero en la lista de disponibles." : "Toca el círculo para ponerle su foto. Después ponlo en una clase: sale de primero en la lista de disponibles."}</p>
@@ -164,7 +167,7 @@ export default function Admisiones({ cambio, irClases, setSinGuardar, puedeSalir
         <section className="tarjeta lista" aria-label="Solicitudes de admisión">
           {visibles.map((x) => (
             <div key={x.id} className="row">
-              <div className="persona"><Foto nombre={x.name} foto={x.photo} /><div><div className="nombre">{x.name}</div><div className="codigo">{x.code ?? `Recibida el ${diaDe(x.created_at)}`}</div></div></div>
+              <div className="persona"><Foto nombre={x.name} foto={x.photo} /><div><div className="nombre">{x.name}</div><div className="codigo">{x.code ?? `Recibida el ${diaDe(x.created_at)}`}{repetida(x, lista) && <b className="sin-fotos">Solicitud repetida</b>}</div></div></div>
               <div className="periodo"><div className="cargo">{nombresMaterias(x.subjects)}</div><div className="codigo">{[x.school, `${edad(x.birth_date)} años`, x.stage === "visit" && x.visit_at && `Viene el ${diaYHora(x.visit_at)}`].filter(Boolean).join(" · ")}</div></div>
               <button className="pill ver" aria-label={`Ver solicitud de ${x.name}`} onClick={() => abrir(x.id)}>Ver solicitud</button>
             </div>

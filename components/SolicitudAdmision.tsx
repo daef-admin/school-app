@@ -71,7 +71,8 @@ export default function SolicitudAdmision() {
       {enviada && (
         <section className="tarjeta listo" role="status"><img src="/logo.png" alt="" width={120} height={120} /><h2>¡Recibimos la solicitud de {enviada}!</h2>
           <p>La revisaremos y te llamaremos para que nos visiten. Ese día se paga la inscripción y le tomamos la foto de perfil.</p>
-          <button className="pill" onClick={otra}>Enviar otra solicitud</button></section>
+          <p className="fuerte">Con una sola solicitud por estudiante es suficiente.</p>
+          <button className="pill" onClick={otra}>Enviar otra solicitud para alguien más</button></section>
       )}
       {!!escuelas?.length && !enviada && (
         <section className="tarjeta">
