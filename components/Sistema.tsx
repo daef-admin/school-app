@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Asistencia from "@/components/Asistencia";
 import Calendario from "@/components/Calendario";
+import Clases from "@/components/Clases";
 import Empleados from "@/components/Empleados";
 import Entrevistas from "@/components/Entrevistas";
 import { AvisoDorado } from "@/components/Piezas";
@@ -16,8 +17,9 @@ import { supabase } from "@/lib/supabase";
 const PANTALLAS: Record<string, { titulo: string; texto: string }> = {
   Asistencia: { titulo: "Toma de Asistencia", texto: "Registra quién asistió hoy a tu clase" },
   Reportes: { titulo: "Reportes", texto: "Consulta, imprime o guarda la asistencia" },
-  Empleados: { titulo: "Empleados", texto: "Maestros y administración de cada escuela" },
-  Solicitudes: { titulo: "Solicitudes de empleo", texto: "Revisa, entrevista y decide" },
+  Empleados: { titulo: "Gestión de Personal", texto: "Maestros y equipo administrativo" },
+  Solicitudes: { titulo: "Solicitudes", texto: "Empleo: revisa, entrevista y decide" },
+  Clases: { titulo: "Clases", texto: "Salones, maestros y estudiantes" },
   Entrevistas: { titulo: "Entrevistas", texto: "Las personas que te refirieron" },
   Calendario: { titulo: "Calendario Escolar", texto: "Vacaciones y días feriados" },
 };
@@ -61,6 +63,8 @@ export default function Sistema() {
   const puedeSalir = () => !sinGuardar || window.confirm("Tienes cambios sin guardar. ¿Quieres salir y perderlos?");
   // Los avisos no detienen la pantalla: si fallan, se quedan los de antes.
   const refrescarAvisos = useCallback(() => { verAvisos().then(setAvisos).catch(() => undefined); }, []);
+  // Al crear, cambiar o cerrar una clase, Asistencia y Reportes reciben la lista nueva.
+  const refrescarClases = useCallback(() => { misClases().then(setDatos).catch(() => undefined); }, []);
   const ir = (p: string) => { setSinGuardar(false); setInicio(null); setPantalla(p); };
   const persona = datos?.staff ?? (entrevistador ? { name: entrevistador, code: "DAEF" } : null);
   const esAdmin = !!datos?.admin_schools.length;
@@ -73,7 +77,7 @@ export default function Sistema() {
         <div className="bar">
           <img className="logo" src="/logo.png" alt="Liahona Academy" />
           <div className="head-texto">
-            <h1 className={`title${PANTALLAS[pantalla].titulo.length > 18 ? " largo" : ""}`}>{PANTALLAS[pantalla].titulo}</h1>
+            <h1 className="title">{PANTALLAS[pantalla].titulo}</h1>
             <p className="sub">{PANTALLAS[pantalla].texto}</p>
             {persona && <p className="subm">{persona.name}</p>}
           </div>
@@ -112,6 +116,7 @@ export default function Sistema() {
         )}
         {datos && pantalla === "Empleados" && <Empleados datos={datos} avisos={avisos} irSolicitudes={() => ir("Solicitudes")} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Solicitudes" && <Solicitudes datos={datos} cambio={refrescarAvisos} irEmpleados={() => ir("Empleados")} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
+        {datos && pantalla === "Clases" && <Clases cambio={refrescarClases} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Entrevistas" && <Entrevistas cambio={refrescarAvisos} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Calendario" && <Calendario datos={datos} setSinGuardar={setSinGuardar} />}
       </main>
