@@ -126,6 +126,9 @@ form.tarjeta > h3 { margin: 30px 0 14px; color: #001f7d; }
 .salon .num { font-weight: 600; color: #1a38d6; }
 .salon-libre { font-size: 19px; font-weight: 600; color: #0b1338; }
 .salon-nivel { font-size: 23px; font-weight: 700; margin-top: 4px; }
+.salon-arriba { display: flex; gap: 14px; align-items: flex-start; }
+.salon-texto { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.salon-foto { width: 88px; height: 88px; font-size: 28px; }
 .salon-puestos { margin-top: auto; padding-top: 14px; font-weight: 600; }
 .cupo { display: block; margin-top: 6px; height: 10px; border-radius: 99px; background: #e3e8ef; overflow: hidden; }
 .cupo > span { display: block; height: 100%; border-radius: 99px; background: #1a38d6; }

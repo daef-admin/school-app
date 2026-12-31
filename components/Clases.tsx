@@ -5,7 +5,7 @@ import Guardando from "@/components/Guardando";
 import { Datos, NoCargo, Pestanas, useEnvio } from "@/components/Piezas";
 import { explicar, fechaLarga, iniciales } from "@/lib/asistencia";
 import {
-  anotarEspera, cerrarClase, cuandoEs, guardarClase, inscribir, mover, nombreNivel, porQueNo, quitarEspera, retirar, seCruzan, verCandidatos, verDestinos,
+  anotarEspera, cerrarClase, cuandoEs, guardarClase, inscribir, materia, mover, nombreNivel, porQueNo, quitarEspera, retirar, seCruzan, verCandidatos, verDestinos,
   verListaClase, verTablero,
   type Alumno, type Candidato, type ClaseTablero, type Destino, type FormaClase, type ListaClase, type Tablero,
 } from "@/lib/clases";
@@ -161,7 +161,11 @@ export default function Clases({ cambio, setSinGuardar, puedeSalir }: Props) {
 
     if (gente) {
       const espera = quedan === 0;
-      const visibles = gente.filter((g) => !(espera && g.waiting) && plano(`${g.name} ${g.code}`).includes(plano(buscar))).sort((a, b) => Number(!!a.busy) - Number(!!b.busy));
+      // Solo salen los que pueden entrar: sin clase de esta materia y libres a esta hora. Los más recientes, primero.
+      const coincide = (g: Candidato) => plano(`${g.name} ${g.code}`).includes(plano(buscar));
+      const libres = gente.filter((g) => !g.busy && !(espera && g.waiting)).sort((a, b) => b.code.localeCompare(a.code, "es", { numeric: true }));
+      const visibles = libres.filter(coincide);
+      const asignados = buscar.trim() ? gente.filter((g) => g.busy && coincide(g)).slice(0, 5) : [];
       const n = marcados.length;
       return (
         <>
@@ -170,6 +174,7 @@ export default function Clases({ cambio, setSinGuardar, puedeSalir }: Props) {
           <section className="tarjeta">
             <h2>{espera ? "¿A quién anotas en la lista de espera?" : "¿Quiénes van en esta clase?"}</h2>
             <p>{[titulo, clase.teacher].filter(Boolean).join(", ")}. {espera ? `Los ${cupo(clase)} puestos están ocupados.` : `${quedan === 1 ? "Queda" : "Quedan"} ${cuenta(quedan, "puesto", "puestos")}.`}</p>
+            <p className="detalle">{cuenta(libres.length, "estudiante disponible", "estudiantes disponibles")} para {materia(nivel(clase).subject)}. Los más recientes salen primero.</p>
             <div className="columna arriba"><label htmlFor="busca">Buscar estudiante</label>
               <input id="busca" type="search" className="pill campo" placeholder="Nombre o código" value={buscar} onChange={(e) => setBuscar(e.target.value)} /></div>
             <div className="arriba">
@@ -177,13 +182,14 @@ export default function Clases({ cambio, setSinGuardar, puedeSalir }: Props) {
                 const si = marcados.includes(g.id);
                 return (
                   <label key={g.id} className="row marca">
-                    <input type="checkbox" checked={si} disabled={!!g.busy || (!espera && !si && n >= quedan)}
+                    <input type="checkbox" checked={si} disabled={!espera && !si && n >= quedan}
                       onChange={() => { setError(""); setMarcados(si ? marcados.filter((x) => x !== g.id) : [...marcados, g.id]); }} />
-                    <span className="linea-texto"><span className="nombre">{g.name}</span><span className="codigo">{g.code}{g.busy && `. ${porQueNo(g.busy)}`}{!g.busy && g.waiting && ". En lista de espera"}</span></span>
+                    <span className="linea-texto"><span className="nombre">{g.name}</span><span className="codigo">{g.code}{g.waiting && ". En lista de espera"}</span></span>
                   </label>
                 );
               })}
-              {!visibles.length && <p className="vacio">No hay estudiantes aquí.</p>}
+              {!visibles.length && !asignados.length && <p className="vacio">{buscar.trim() ? "Nadie con ese nombre o código." : `No hay estudiantes disponibles para ${materia(nivel(clase).subject)}.`}</p>}
+              {asignados.map((g) => <p key={g.id} className="vacio">{g.name} no está disponible. {porQueNo(g.busy!)}.</p>)}
             </div>
             {error && <p role="alert" className="alerta">{error}</p>}
             <div className="botones derecha">
@@ -331,7 +337,10 @@ export default function Clases({ cambio, setSinGuardar, puedeSalir }: Props) {
               const llena = c.taken >= cupo(c);
               return (
                 <button key={s} className="salon" onClick={() => abrir(c.id)}>
-                  <span className="num">{s}</span><span className="salon-nivel">{nombreNivel(nivel(c))}</span><span className="cargo">{c.teacher_active ? c.teacher : "Falta asignarle maestro"}</span><span className="codigo">{c.code}</span>
+                  <span className="salon-arriba">
+                    <span className="salon-texto"><span className="num">{s}</span><span className="salon-nivel">{nombreNivel(nivel(c))}</span><span className="cargo">{c.teacher_active ? c.teacher : "Falta asignarle maestro"}</span><span className="codigo">{c.code}</span></span>
+                    <span className={`foto salon-foto${c.teacher_active ? "" : " fuera"}`} aria-hidden="true">{c.teacher_active && c.teacher ? iniciales(c.teacher) : "?"}</span>
+                  </span>
                   <span className="salon-puestos">{c.taken} de {cupo(c)} puestos{llena && ", llena"}{c.waiting > 0 && ` · ${c.waiting} en espera`}</span>
                   <span className="cupo"><span className={llena ? "lleno" : undefined} style={{ width: `${Math.min(100, (c.taken / (cupo(c) || 1)) * 100)}%` }} /></span>
                 </button>
