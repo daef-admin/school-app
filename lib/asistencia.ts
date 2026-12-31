@@ -113,6 +113,15 @@ const FRASES: Record<string, string> = {
   BAD_FILE: "No se pudo leer ese archivo. Usa un PDF o una foto JPG o PNG.",
   UPLOAD_FAILED: "No se pudo subir un archivo. Revisa tu conexión y presiona Enviar otra vez.",
   BAD_PHOTO: "No se pudo poner esa foto. Escógela otra vez.",
+  TOTAL_CHANGED: "El monto cambió mientras lo mirabas. Ya está actualizado: revísalo y vuelve a intentarlo.",
+  PAY_IN_ORDER: "Primero se paga lo más viejo.",
+  PAYMENT_INCOMPLETE: "Escoge qué va a pagar y la forma de pago.",
+  BAD_PAID_DATE: "La fecha del banco debe ser de los últimos 31 días.",
+  ALREADY_VOID: "Ese pago ya estaba anulado.",
+  ACCOUNT_CHANGED: "Esta cuenta cambió mientras la mirabas. Vuelve a la lista y ábrela otra vez.",
+  BAD_LAST_MONTH: "Escoge el último mes que debe pagar.",
+  COUNT_REQUIRED: "Escribe el efectivo que contaste.",
+  COUNT_UNEXPLAINED: "Explica por qué hay diferencia.",
   WRONG_STEP: "Esta solicitud cambió mientras la mirabas. Vuelve a la lista y ábrela otra vez.",
 };
 
