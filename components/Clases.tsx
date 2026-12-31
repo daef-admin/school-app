@@ -165,6 +165,7 @@ export default function Clases({ cambio, setSinGuardar, puedeSalir }: Props) {
       const coincide = (g: Candidato) => plano(`${g.name} ${g.code}`).includes(plano(buscar));
       const libres = gente.filter((g) => !g.busy && !(espera && g.waiting)).sort((a, b) => b.code.localeCompare(a.code, "es", { numeric: true }));
       const visibles = libres.filter(coincide);
+      const tema = materia(nivel(clase).subject);
       const asignados = buscar.trim() ? gente.filter((g) => g.busy && coincide(g)).slice(0, 5) : [];
       const n = marcados.length;
       return (
@@ -174,30 +175,38 @@ export default function Clases({ cambio, setSinGuardar, puedeSalir }: Props) {
           <section className="tarjeta">
             <h2>{espera ? "¿A quién anotas en la lista de espera?" : "¿Quiénes van en esta clase?"}</h2>
             <p>{[titulo, clase.teacher].filter(Boolean).join(", ")}. {espera ? `Los ${cupo(clase)} puestos están ocupados.` : `${quedan === 1 ? "Queda" : "Quedan"} ${cuenta(quedan, "puesto", "puestos")}.`}</p>
-            <p className="detalle">{cuenta(libres.length, "estudiante disponible", "estudiantes disponibles")} para {materia(nivel(clase).subject)}. Los más recientes salen primero.</p>
-            <div className="columna arriba"><label htmlFor="busca">Buscar estudiante</label>
-              <input id="busca" type="search" className="pill campo" placeholder="Nombre o código" value={buscar} onChange={(e) => setBuscar(e.target.value)} /></div>
-            <div className="arriba">
-              {visibles.map((g) => {
-                const si = marcados.includes(g.id);
-                return (
-                  <label key={g.id} className="row marca">
-                    <input type="checkbox" checked={si} disabled={!espera && !si && n >= quedan}
-                      onChange={() => { setError(""); setMarcados(si ? marcados.filter((x) => x !== g.id) : [...marcados, g.id]); }} />
-                    <span className="linea-texto"><span className="nombre">{g.name}</span><span className="codigo">{g.code}{g.waiting && ". En lista de espera"}</span></span>
-                  </label>
-                );
-              })}
-              {!visibles.length && !asignados.length && <p className="vacio">{buscar.trim() ? "Nadie con ese nombre o código." : `No hay estudiantes disponibles para ${materia(nivel(clase).subject)}.`}</p>}
-              {asignados.map((g) => <p key={g.id} className="vacio">{g.name} no está disponible. {porQueNo(g.busy!)}.</p>)}
-            </div>
+            {!libres.length ? (
+              <div className="turno"><h3>No hay estudiantes disponibles para {tema}</h3>
+                <p>{gente.length ? `${gente.length === 1 ? "El otro estudiante" : `Los otros ${gente.length} estudiantes`} de la escuela ya ${gente.length === 1 ? "tiene" : "tienen"} clase de ${tema}, otra clase a esta hora o un lugar en la espera.` : "Todavía no hay más estudiantes en la escuela."} Cuando entre alguien nuevo, saldrá aquí solo.</p></div>
+            ) : (
+              <>
+                <p className="detalle">{cuenta(libres.length, "estudiante disponible", "estudiantes disponibles")} para {tema}. Los más recientes salen primero.</p>
+                <div className="columna arriba"><label htmlFor="busca">Buscar estudiante</label>
+                  <input id="busca" type="search" className="pill campo" placeholder="Nombre o código" value={buscar} onChange={(e) => setBuscar(e.target.value)} /></div>
+                <div className="disponibles" role="group" aria-label="Estudiantes disponibles" tabIndex={0}>
+                  {visibles.map((g) => {
+                    const si = marcados.includes(g.id);
+                    return (
+                      <label key={g.id} className="row marca">
+                        <input type="checkbox" checked={si} disabled={!espera && !si && n >= quedan}
+                          onChange={() => { setError(""); setMarcados(si ? marcados.filter((x) => x !== g.id) : [...marcados, g.id]); }} />
+                        <span className="foto mini" aria-hidden="true">{iniciales(g.name)}</span>
+                        <span className="linea-texto"><span className="nombre">{g.name}</span><span className="codigo">{g.code}{g.waiting && ". En lista de espera"}</span></span>
+                      </label>
+                    );
+                  })}
+                  {!visibles.length && !asignados.length && <p className="vacio">Nadie con ese nombre o código.</p>}
+                  {asignados.map((g) => <p key={g.id} className="vacio">{g.name} no está disponible. {porQueNo(g.busy!)}.</p>)}
+                </div>
+              </>
+            )}
             {error && <p role="alert" className="alerta">{error}</p>}
-            <div className="botones derecha">
+            {libres.length > 0 && <div className="botones derecha">
               <button className="pill save" onClick={() => {
                 if (!n) return setError("Marca al menos un estudiante.");
                 hacer(() => (espera ? anotarEspera : inscribir)(clase.id, marcados), () => espera ? "Anotado en la lista de espera." : n === 1 ? "Se añadió 1 estudiante." : `Se añadieron ${n} estudiantes.`);
               }}>{espera ? "Anotar en espera" : n ? `Añadir ${cuenta(n, "estudiante", "estudiantes")}` : "Añadir estudiantes"}</button>
-            </div>
+            </div>}
           </section>
           {enviando && <Guardando />}
         </>
