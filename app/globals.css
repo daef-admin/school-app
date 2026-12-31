@@ -138,6 +138,9 @@ form.tarjeta > h3 { margin: 30px 0 14px; color: #001f7d; }
 .turno.todo { flex: 1 1 100%; margin-top: 4px; }
 .row.marca { flex-wrap: nowrap; gap: 14px; cursor: pointer; font-weight: 400; }
 .marca input { width: 26px; height: 26px; margin: 0; flex: none; accent-color: #1a38d6; }
+.disponibles { margin-top: 14px; max-height: 520px; overflow-y: auto; border: 1.5px solid #c3cddb; border-radius: 24px; padding: 4px 20px; }
+.disponibles:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.disponibles .vacio { margin: 0; padding: 16px 0; }
 .marca .nombre, .marca .codigo { display: block; }
 
 /* Avisos y resultado */
