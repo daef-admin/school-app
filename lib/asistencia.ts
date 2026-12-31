@@ -97,6 +97,13 @@ const FRASES: Record<string, string> = {
   SEATS_LEFT: "Todavía hay puestos en esta clase. Añade al estudiante directamente.",
   LIST_CHANGED: "La lista de esta clase cambió mientras la mirabas. Ya está actualizada.",
   NO_STUDENTS: "Marca al menos un estudiante.",
+  FORM_CLOSED: "Por ahora no estamos recibiendo solicitudes.",
+  FORM_BUSY: "Hoy recibimos muchas solicitudes. Vuelve a intentarlo mañana.",
+  FORM_EXPIRED: "Pasó mucho tiempo desde que empezaste a enviarla. Presiona Enviar otra vez.",
+  BAD_EMAIL: "Escribe un correo válido, como nombre@correo.com.",
+  FILE_TOO_BIG: "Ese archivo pesa más de 4 MB. Usa uno más liviano.",
+  BAD_FILE: "No se pudo leer ese archivo. Usa un PDF o una foto JPG o PNG.",
+  UPLOAD_FAILED: "No se pudo subir un archivo. Revisa tu conexión y presiona Enviar otra vez.",
   BAD_PHOTO: "No se pudo poner esa foto. Escógela otra vez.",
   WRONG_STEP: "Esta solicitud cambió mientras la mirabas. Vuelve a la lista y ábrela otra vez.",
 };

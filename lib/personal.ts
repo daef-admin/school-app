@@ -21,15 +21,15 @@ export type Ficha = Persona & {
   access: Acceso; has_account: boolean; work_email: string | null; contract_type: string | null; started_on: string | null;
   ended_on: string | null; end_reason: string | null; notes: { note: string; by: string; at: string }[];
 };
-export type Solicitud = { id: string; name: string; position: string; school: string; stage: Etapa; created_at: string; reviewer: string | null };
+export type Solicitud = { id: string; name: string; position: string; school: string; stage: Etapa; created_at: string; reviewer: string | null; photo?: string | null };
 export type Evento = { kind: string; detail: string | null; by: string; at: string };
 export type DetalleSolicitud = Persona & {
   id: string; school_id: string; school: string; full_name: string; position: string; email: string | null; stage: Etapa;
-  stage_before: Etapa | null; created_at: string; interview_at: string | null; interview_note: string | null; reviewer_id: string | null; reviewer: string | null;
+  stage_before: Etapa | null; photo_path: string | null; created_at: string; interview_at: string | null; interview_note: string | null; reviewer_id: string | null; reviewer: string | null;
   recommends: boolean | null; liked: string | null; to_improve: string | null; staff_code: string | null; events: Evento[];
 };
 export type Revision = Pick<Persona, "phone" | "degree" | "institution" | "graduation_year" | "languages" | "certifications" | "jobs" | "refs" | "documents"> & {
-  id: string; name: string; position: string; school: string; pending: boolean; email: string | null; admin_note: string | null;
+  id: string; name: string; position: string; school: string; pending: boolean; photo_path: string | null; email: string | null; admin_note: string | null;
   review_at: string | null; review_link: string | null; recommends: boolean | null; liked: string | null; to_improve: string | null;
 };
 export type Entrevistador = { profile_id: string; name: string };
@@ -54,6 +54,15 @@ export const guardarNota = (id: string, nota: string) => llamar<void>("save_inte
 export const contratar = (id: string, v: Valores, confirmar: boolean) =>
   llamar<Guardado>("hire_application", { p_app: id, p_data: { ...v, teaches: v.teaches === "si" }, p_confirm: confirmar });
 export const verificar = (id: string, ok: boolean) => llamar<void>("verify_document", { p_doc: id, p_ok: ok });
+
+export type Formulario = { id: string; name: string; open: boolean };
+export const verFormularios = () => llamar<Formulario[]>("job_form_status");
+export const abrirFormulario = (escuela: string, abierto: boolean) => llamar<void>("open_job_form", { p_school: escuela, p_open: abierto });
+// Borra los archivos de quien empezó a enviar y nunca terminó.
+export async function limpiarAbandonados(): Promise<void> {
+  const rutas = await llamar<string[]>("abandoned_files");
+  if (rutas.length) await supabase?.storage.from("applications").remove(rutas);
+}
 
 export const verEntrevistas = () => llamar<Revision[]>("my_reviews");
 export const citarEntrevista = (id: string, cuando: string, enlace: string) => llamar<void>("schedule_review", { p_app: id, p_at: cuando, p_link: enlace });
