@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { Texto, useEnvio } from "@/components/Piezas";
 import { fechaLarga } from "@/lib/asistencia";
+import { abrirArchivo } from "@/lib/fotos";
 import { anular, concepto, nombreMes, pesos, porBanco, type Recibo as Pago } from "@/lib/cobros";
 import { diaYHora } from "@/lib/personal";
 
 // El recibo, para imprimir o guardar. Un pago equivocado se anula aquí, con su motivo: nunca se borra.
-export default function Recibo({ pago, volver, cambio }: { pago: Pago; volver: () => void; cambio: (p: Pago) => void }) {
+export default function Recibo({ pago, volver, cambio }: { pago: Pago; volver: () => void; cambio: (p: Pago) => void | Promise<void> }) {
   const [anulando, setAnulando] = useState(false);
   const [motivo, setMotivo] = useState("");
   const { enviando, error, setError, enviar } = useEnvio();
@@ -22,11 +23,13 @@ export default function Recibo({ pago, volver, cambio }: { pago: Pago; volver: (
   return (
     <>
       <div className="no-imprimir">
-        <button className="pill" onClick={volver}>Volver</button>
+        <button className="pill" disabled={enviando} onClick={volver}>Volver</button>
         <div className="botones izquierda">
           <button className="pill save" onClick={imprimir}>Imprimir o guardar PDF</button>
+          {pago.voucher && <button className="pill alto" onClick={() => { setError(""); abrirArchivo(pago.voucher!).catch(() => setError("No se pudo abrir el comprobante. Vuelve a intentarlo.")); }}>Ver comprobante</button>}
           {!pago.voided_on && !anulando && <button className="pill alto" onClick={() => setAnulando(true)}>Anular este pago</button>}
         </div>
+        {error && !anulando && <p role="alert" className="alerta">{error}</p>}
         {anulando && (
           <section className="tarjeta">
             <h3>Anular el recibo {pago.code}</h3>
@@ -34,7 +37,7 @@ export default function Recibo({ pago, volver, cambio }: { pago: Pago; volver: (
             <Texto id="motivo-anular" titulo="Motivo" valor={motivo} cambiar={(x) => { setMotivo(x); setError(""); }} />
             {error && <p role="alert" className="alerta">{error}</p>}
             <div className="fila-pills arriba">
-              <button className="pill alto baja" disabled={enviando} onClick={() => void enviar(async () => { cambio(await anular(pago.id, motivo)); setAnulando(false); setMotivo(""); })}>{enviando ? "Anulando…" : "Anular pago"}</button>
+              <button className="pill alto baja" disabled={enviando} onClick={() => void enviar(async () => { await cambio(await anular(pago.id, motivo)); setAnulando(false); setMotivo(""); })}>{enviando ? "Anulando…" : "Anular pago"}</button>
               <button className="pill alto" onClick={() => { setAnulando(false); setError(""); }}>Cancelar</button>
             </div>
           </section>

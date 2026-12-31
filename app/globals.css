@@ -188,6 +188,18 @@ h3.grupo { margin-top: 34px; }
 .total-cobro { font-size: 40px; font-weight: 700; line-height: 1.1; color: #001f7d; }
 .forma { margin-bottom: 8px; }
 .fecha-caja { flex: 0 1 220px; }
+.formas { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.turno .escoge { margin: 0; background: #ffd23f; color: #0b1338; border-radius: 999px; padding: 10px 20px; font-size: 16px; font-weight: 600; }
+.comprobante { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 18px; background: #fff; border-radius: 20px; padding: 14px 20px; }
+.dos-tablas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; }
+.frase.sin-arriba { margin-top: 0 !important; }
+.entregado { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; margin-top: 22px; background: #eef0f6; border-radius: 16px; padding: 14px 20px; break-inside: avoid; }
+.entregado b { font-size: 26px; color: #001f7d; }
+.hoja td .apunte { font-size: 13px; margin-top: 1px; }
+.apunte.deben { margin-top: 14px; }
+.firmas { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 74px; break-inside: avoid; }
+.firmas div { border-top: 1.5px solid #0b1338; padding-top: 6px; text-align: center; font-weight: 600; }
+.firmas span { display: block; font-size: 13px; font-weight: 400; color: #4a5371; }
 .turno .frase-caja { margin-top: 14px; }
 .datos.cuatro { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 .datos.cuatro dd { font-size: 24px; }
@@ -301,10 +313,11 @@ h3.grupo { margin-top: 34px; }
   .hoja-cuerpo { padding: 20px 16px; }
   .hoja-banda h2 { font-size: 26px; }
   .hoja-banda img { width: 72px; height: 72px; }
+  .hoja-banda p { max-width: 150px; font-size: 14px; }
   .linea { grid-template-columns: 1fr 96px; }
   .linea .riel { grid-column: 1 / -1; order: 3; }
 }
 @media (max-width: 700px) { .publico .pasos { flex-direction: row; gap: 8px; } .publico .pasos li:not(.ahora) { font-size: 0; gap: 0; } }
-@media (max-width: 560px) { .cargos { margin: 14px -12px 0; padding: 4px 14px; } .cargos .marca { gap: 10px; } .cargos .nombre { font-size: 17px; } .cargos .monto { font-size: 18px; } }
+@media (max-width: 560px) { .dos-tablas { grid-template-columns: 1fr; } .cargos { margin: 14px -12px 0; padding: 4px 14px; } .cargos .marca { gap: 10px; } .cargos .nombre { font-size: 17px; } .cargos .monto { font-size: 18px; } }
 @media (max-width: 560px) { .dorado { font-size: 16px; } .solo-ancho { display: none; } .solo-celular { display: inline; } }
 @media (prefers-reduced-motion: reduce) { .giro { animation: none; } .pill { transition: none; } }
