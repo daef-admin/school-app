@@ -22,7 +22,7 @@ export type FilaReporte = { code: string; name: string; present: number; late: n
 export type Reporte = { cancelled: number; days: { date: string; attended: number; total: number }[]; students: FilaReporte[] };
 export type Marca = { student: string; status: Estado; notes: string };
 
-async function llamar<T>(funcion: string, datos?: Record<string, unknown>): Promise<T> {
+export async function llamar<T>(funcion: string, datos?: Record<string, unknown>): Promise<T> {
   if (!supabase) throw new Error("SIN_CONEXION");
   const { data, error } = await supabase.rpc(funcion, datos);
   if (error) throw new Error(error.message);
@@ -76,6 +76,22 @@ export function horario(c: { time: string | null; end_time?: string | null }): s
 
 export const iniciales = (nombre: string) => nombre.split(" ").slice(0, 2).map((p) => p[0]).join("");
 
+const FRASES: Record<string, string> = {
+  NAME_AND_JOB_REQUIRED: "Escribe el nombre completo y el cargo.",
+  EMAIL_REQUIRED: "Para darle una cuenta hace falta su correo institucional. También puedes elegir \"Sin cuenta\".",
+  OWN_ACCESS: "No puedes quitarte tu propio acceso. Pídeselo a otra persona de administración.",
+  REASON_REQUIRED: "Escribe las razones.",
+  NOTE_REQUIRED: "Escribe tu comentario.",
+  REVIEWER_REQUIRED: "Elige a quién se la refieres.",
+  METHOD_REQUIRED: "Elige cómo se lo comunicaste.",
+  DATE_REQUIRED: "Pon la fecha.",
+  OPINION_REQUIRED: "Marca tu opinión y escribe al menos un comentario.",
+  BAD_LINK: "El enlace debe empezar con https://",
+  NO_ACCOUNT_YET: "Todavía no existe una cuenta con ese correo.",
+  ALREADY_LINKED: "Esa cuenta ya está unida a un empleado.",
+  WRONG_STEP: "Esta solicitud cambió mientras la mirabas. Vuelve a la lista y ábrela otra vez.",
+};
+
 // Los avisos de la base de datos, en palabras para el maestro.
 export function explicar(error: unknown): string {
   const texto = error instanceof Error ? error.message : "";
@@ -83,5 +99,6 @@ export function explicar(error: unknown): string {
   if (texto.includes("BAD_DATES")) return "La fecha final no puede ser antes de la inicial.";
   if (texto.includes("FUTURE_DATE")) return "No se puede pasar lista de un día que todavía no llega.";
   if (texto.includes("UNMARKED_STUDENTS")) return "La lista de la clase cambió. Recarga la página para ver a todos.";
+  for (const [clave, frase] of Object.entries(FRASES)) if (texto.includes(clave)) return frase;
   return "Revisa tu conexión a internet y vuelve a intentarlo.";
 }
