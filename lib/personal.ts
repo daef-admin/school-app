@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase";
 
 export type Acceso = "none" | "teacher" | "school_admin";
 export type Etapa = "new" | "interview" | "review" | "decision" | "hiring" | "hired" | "waiting" | "declined";
-export type Avisos = { is_reviewer: boolean; reviews_pending: number; applications_new: number; opinions_ready: number };
+export type Avisos = { is_reviewer: boolean; reviews_pending: number; applications_new: number; admissions_new?: number; opinions_ready: number };
 export type Trabajo = { company?: string; role?: string; period?: string; duties?: string };
 export type Referencia = { name?: string; relation?: string; phone?: string };
 export type Documento = { id: string; kind: string; name: string; path: string; verified?: boolean };

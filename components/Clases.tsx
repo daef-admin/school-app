@@ -247,7 +247,7 @@ export default function Clases({ cambio, setSinGuardar, puedeSalir }: Props) {
           {error && !accion && <p role="alert" className="alerta">{error}</p>}
           {lista.students.map((s) => (
             <div key={s.id} className="row">
-              <div className="persona"><BotonFoto nombre={s.name} foto={s.photo} clase="foto mini" abrir={() => { limpiar(); setConFoto(s); }} /><div><div className="nombre">{s.name}</div><div className="codigo">{s.code}</div></div></div>
+              <div className="persona"><BotonFoto nombre={s.name} foto={s.photo} clase="foto mini" abrir={() => { limpiar(); setConFoto(s); }} /><div><div className="nombre">{s.name}</div><div className="codigo">{s.code}{s.no_images && <b className="sin-fotos">Sin fotos ni videos</b>}</div></div></div>
               <button className="pill" aria-label={`Mover o retirar a ${s.name}`} aria-expanded={accion?.alumno.id === s.id}
                 onClick={() => void enviar(async () => { limpiar(); setAccion({ alumno: s, destinos: await verDestinos(clase.id, s.id), destino: "", motivo: "" }); })}>Mover o retirar</button>
               {accion?.alumno.id === s.id && (

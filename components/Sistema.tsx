@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Admisiones from "@/components/Admisiones";
 import Asistencia from "@/components/Asistencia";
 import Calendario from "@/components/Calendario";
 import Clases from "@/components/Clases";
@@ -21,12 +22,13 @@ const PANTALLAS: Record<string, { titulo: string; texto: string }> = {
   Reportes: { titulo: "Reportes", texto: "Consulta, imprime o guarda la asistencia" },
   Empleados: { titulo: "Gestión de Personal", texto: "Maestros y equipo administrativo" },
   Solicitudes: { titulo: "Solicitudes", texto: "Empleo: revisa, entrevista y decide" },
+  Admisiones: { titulo: "Admisiones", texto: "Estudiantes: revisa, recibe e inscribe" },
   Clases: { titulo: "Clases", texto: "Salones, maestros y estudiantes" },
   Entrevistas: { titulo: "Entrevistas", texto: "Las personas que te refirieron" },
   Calendario: { titulo: "Calendario Escolar", texto: "Vacaciones y días feriados" },
 };
 const MENU_MAESTRO = ["Inicio", "Mis clases", "Asistencia", "Mis estudiantes", "Progreso curricular", "Reportes", "Calendario"];
-const MENU_ADMIN = ["Inicio", "Empleados", "Solicitudes", "Clases", "Asistencia", "Reportes", "Calendario"];
+const MENU_ADMIN = ["Inicio", "Empleados", "Solicitudes", "Admisiones", "Clases", "Asistencia", "Reportes", "Calendario"];
 
 export default function Sistema() {
   const [datos, setDatos] = useState<MisClases | null>(null);
@@ -73,6 +75,7 @@ export default function Sistema() {
   const persona = datos?.staff ?? (entrevistador ? { name: entrevistador, code: "DAEF" } : null);
   const esAdmin = !!datos?.admin_schools.length;
   const menu = [...(esAdmin ? MENU_ADMIN : datos?.staff || !avisos?.is_reviewer ? MENU_MAESTRO : []), ...(avisos?.is_reviewer ? ["Entrevistas"] : [])];
+  const admisiones = avisos?.admissions_new ?? 0;
   const pendientes = avisos?.reviews_pending ?? 0;
 
   return (
@@ -118,6 +121,10 @@ export default function Sistema() {
         {datos && pendientes > 0 && pantalla !== "Entrevistas" && (
           <AvisoDorado boton="Ver entrevistas" ir={() => { if (puedeSalir()) ir("Entrevistas"); }} largo={`Tienes ${pendientes} ${pendientes === 1 ? "entrevista pendiente" : "entrevistas pendientes"}`} corto={`Tienes ${pendientes} ${pendientes === 1 ? "entrevista" : "entrevistas"}`} />
         )}
+        {datos && admisiones > 0 && ["Empleados", "Clases"].includes(pantalla) && (
+          <AvisoDorado boton="Ver admisiones" ir={() => { if (puedeSalir()) ir("Admisiones"); }} largo={`Tienes ${admisiones} ${admisiones === 1 ? "solicitud de admisión nueva" : "solicitudes de admisión nuevas"}`} corto={`Tienes ${admisiones} ${admisiones === 1 ? "admisión nueva" : "admisiones nuevas"}`} />
+        )}
+        {datos && pantalla === "Admisiones" && <Admisiones cambio={refrescarAvisos} irClases={() => ir("Clases")} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Empleados" && <Empleados datos={datos} avisos={avisos} cambio={refrescarClases} irSolicitudes={() => ir("Solicitudes")} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Solicitudes" && <Solicitudes datos={datos} cambio={refrescarAvisos} irEmpleados={() => ir("Empleados")} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Clases" && <Clases cambio={refrescarClases} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
