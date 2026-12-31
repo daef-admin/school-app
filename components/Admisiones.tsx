@@ -22,8 +22,8 @@ const EVENTOS: Record<string, string> = { received: "Solicitud recibida", invite
 const historia = (e: Evento) => ({ a: [EVENTOS[e.kind] ?? e.kind, e.detail && e.kind === "invited" ? diaYHora(cuando(e.detail.slice(0, 10), e.detail.slice(11, 16))) : e.detail].filter(Boolean).join(": "), b: `${e.by}, ${diaYHora(e.at)}` });
 const siNo = (x: boolean | null) => (x ? "Sí" : "No");
 
-type Props = { cambio: () => void; irClases: () => void; setSinGuardar: (v: boolean) => void; puedeSalir: () => boolean };
-export default function Admisiones({ cambio, irClases, setSinGuardar, puedeSalir }: Props) {
+type Props = { cambio: () => void; irClases: () => void; irCobros: (id: string) => void; setSinGuardar: (v: boolean) => void; puedeSalir: () => boolean };
+export default function Admisiones({ cambio, irClases, irCobros, setSinGuardar, puedeSalir }: Props) {
   const [lista, setLista] = useState<Admision[] | null>(null);
   const [formularios, setFormularios] = useState<Formulario[]>([]);
   const [errorCarga, setErrorCarga] = useState("");
@@ -106,7 +106,7 @@ export default function Admisiones({ cambio, irClases, setSinGuardar, puedeSalir
               ) : abierta ? (
                 <>
                   <h3>{a.stage === "new" ? "Revisa los datos e invita a la academia" : `Visita: ${diaYHora(a.visit_at!)}`}</h3>
-                  <p>{a.stage === "new" ? "Si todo está bien, ponle fecha a la visita y avísale." : "Cuando venga, cobra la inscripción y crea al estudiante. Después le tomas la foto."}</p>
+                  <p>{a.stage === "new" ? "Si todo está bien, ponle fecha a la visita y avísale." : "Cuando venga, crea al estudiante. Después cobras la inscripción y le tomas la foto."}</p>
                   {a.returning_student && <p className="recado">Dice que ya estudió aquí. Usa <b>Solicitar reingreso</b> para que conserve su código.</p>}
                   {a.wants_test && !a.test_result && <p className="recado">Pidió un examen de nivel.</p>}
                   <div className="arriba"><Campos valores={v} cambiar={poner} campos={[{ clave: "fecha", texto: "Fecha de la visita", tipo: "date" }, { clave: "hora", texto: "Hora", tipo: "time" }, ...(a.experience ? [{ clave: "result", texto: "Resultado del examen de nivel" }] : [])]} /></div>
@@ -118,8 +118,8 @@ export default function Admisiones({ cambio, irClases, setSinGuardar, puedeSalir
                   <div className="fila-pills arriba"><button className="pill save" onClick={() => aprobar(null, false)}>Crear estudiante</button><button className="pill alto" onClick={() => { setError(""); setBuscando(true); setParecidos([]); }}>Solicitar reingreso</button><button className="pill alto" onClick={() => setRespuesta("wait")}>Dejar en espera</button><button className="pill alto" onClick={() => setRespuesta("decline")}>No admitir</button></div>
                 </>
               ) : a.stage === "accepted" ? (
-                <><h3>Ya es estudiante: {a.student_code}</h3><p>{a.photo ? "Lo que sigue es ponerlo en una clase. Sale de primero en la lista de disponibles." : "Toca el círculo para ponerle su foto. Después ponlo en una clase: sale de primero en la lista de disponibles."}</p>
-                  <div className="fila-pills arriba"><button className="pill nav" onClick={irClases}>Ir a Clases</button></div></>
+                <><h3>Ya es estudiante: {a.student_code}</h3><p>{a.photo ? "Cobra la inscripción y ponlo en una clase. Sale de primero en la lista de disponibles." : "Cobra la inscripción y toca el círculo para ponerle su foto. Después ponlo en una clase: sale de primero en la lista de disponibles."}</p>
+                  <div className="fila-pills arriba"><button className="pill nav" onClick={() => irCobros(a.student_id!)}>Cobrar inscripción</button><button className="pill" onClick={irClases}>Ir a Clases</button></div></>
               ) : (
                 <><h3>{a.stage === "waiting" ? "En espera" : "No admitido"}</h3><p>La solicitud se conserva con su historial.</p><div className="fila-pills arriba"><button className="pill" onClick={() => mover("resume", {}, "La solicitud está abierta otra vez.")}>Retomar solicitud</button></div></>
               )}

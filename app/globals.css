@@ -180,6 +180,21 @@ form.tarjeta > h3 { margin: 30px 0 14px; color: #001f7d; }
 h3.grupo { margin-top: 34px; }
 .publico .foto.grande { font-size: 22px; }
 
+/* Cobros */
+.monto { font-size: 20px; font-weight: 700; white-space: nowrap; }
+.tachado { text-decoration: line-through; color: #52606f; font-weight: 500; }
+.cargos { margin-top: 14px; background: #fff; border-radius: 20px; padding: 4px 20px; }
+.cobro { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between; margin-top: 22px; padding-top: 20px; border-top: 1.5px solid #c3cddb; }
+.total-cobro { font-size: 40px; font-weight: 700; line-height: 1.1; color: #001f7d; }
+.forma { margin-bottom: 8px; }
+.fecha-caja { flex: 0 1 220px; }
+.turno .frase-caja { margin-top: 14px; }
+.datos.cuatro { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.datos.cuatro dd { font-size: 24px; }
+.hoja tfoot th, .hoja tfoot td { padding-top: 12px; border-bottom: 0; font-size: 18px; }
+.hoja .total-recibo { font-size: 26px; font-weight: 700; color: #001f7d; }
+.anulado { background: #ffd23f; border-radius: 14px; padding: 10px 16px; margin-bottom: 20px; }
+
 /* Avisos y resultado */
 .aviso { margin-top: 20px; background: #ffd23f; border-radius: 20px; padding: 16px 24px; font-size: 17px; }
 .aviso-titulo { font-size: 19px; font-weight: 700; margin-bottom: 2px; }
@@ -290,5 +305,6 @@ h3.grupo { margin-top: 34px; }
   .linea .riel { grid-column: 1 / -1; order: 3; }
 }
 @media (max-width: 700px) { .publico .pasos { flex-direction: row; gap: 8px; } .publico .pasos li:not(.ahora) { font-size: 0; gap: 0; } }
+@media (max-width: 560px) { .cargos { margin: 14px -12px 0; padding: 4px 14px; } .cargos .marca { gap: 10px; } .cargos .nombre { font-size: 17px; } .cargos .monto { font-size: 18px; } }
 @media (max-width: 560px) { .dorado { font-size: 16px; } .solo-ancho { display: none; } .solo-celular { display: inline; } }
 @media (prefers-reduced-motion: reduce) { .giro { animation: none; } .pill { transition: none; } }

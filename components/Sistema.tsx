@@ -5,6 +5,7 @@ import Admisiones from "@/components/Admisiones";
 import Asistencia from "@/components/Asistencia";
 import Calendario from "@/components/Calendario";
 import Clases from "@/components/Clases";
+import Cobros from "@/components/Cobros";
 import Empleados from "@/components/Empleados";
 import Entrevistas from "@/components/Entrevistas";
 import Foto from "@/components/Foto";
@@ -23,12 +24,13 @@ const PANTALLAS: Record<string, { titulo: string; texto: string }> = {
   Empleados: { titulo: "Gestión de Personal", texto: "Maestros y equipo administrativo" },
   Solicitudes: { titulo: "Solicitudes", texto: "Empleo: revisa, entrevista y decide" },
   Admisiones: { titulo: "Admisiones", texto: "Estudiantes: revisa, recibe e inscribe" },
+  Cobros: { titulo: "Cobros", texto: "Pagos, recibos y cuadre de caja" },
   Clases: { titulo: "Clases", texto: "Salones, maestros y estudiantes" },
   Entrevistas: { titulo: "Entrevistas", texto: "Las personas que te refirieron" },
   Calendario: { titulo: "Calendario Escolar", texto: "Vacaciones y días feriados" },
 };
 const MENU_MAESTRO = ["Inicio", "Mis clases", "Asistencia", "Mis estudiantes", "Progreso curricular", "Reportes", "Calendario"];
-const MENU_ADMIN = ["Inicio", "Empleados", "Solicitudes", "Admisiones", "Clases", "Asistencia", "Reportes", "Calendario"];
+const MENU_ADMIN = ["Inicio", "Empleados", "Solicitudes", "Admisiones", "Cobros", "Clases", "Asistencia", "Reportes", "Calendario"];
 
 export default function Sistema() {
   const [datos, setDatos] = useState<MisClases | null>(null);
@@ -37,6 +39,7 @@ export default function Sistema() {
   const [error, setError] = useState("");
   const [pantalla, setPantalla] = useState("Asistencia");
   const [inicio, setInicio] = useState<Inicio | null>(null);
+  const [aCobrar, setACobrar] = useState<string | null>(null);
   const [sinGuardar, setSinGuardar] = useState(false);
 
   const cargar = useCallback(async () => {
@@ -71,7 +74,7 @@ export default function Sistema() {
   const refrescarAvisos = useCallback(() => { verAvisos().then(setAvisos).catch(() => undefined); }, []);
   // Al cambiar una clase, Asistencia y Reportes reciben la lista nueva; al cambiar una foto, el encabezado.
   const refrescarClases = useCallback(() => { misClases().then(setDatos).catch(() => undefined); }, []);
-  const ir = (p: string) => { setSinGuardar(false); setInicio(null); setPantalla(p); };
+  const ir = (p: string) => { setSinGuardar(false); setInicio(null); setACobrar(null); setPantalla(p); };
   const persona = datos?.staff ?? (entrevistador ? { name: entrevistador, code: "DAEF" } : null);
   const esAdmin = !!datos?.admin_schools.length;
   const menu = [...(esAdmin ? MENU_ADMIN : datos?.staff || !avisos?.is_reviewer ? MENU_MAESTRO : []), ...(avisos?.is_reviewer ? ["Entrevistas"] : [])];
@@ -124,9 +127,10 @@ export default function Sistema() {
         {datos && admisiones > 0 && ["Empleados", "Clases"].includes(pantalla) && (
           <AvisoDorado boton="Ver admisiones" ir={() => { if (puedeSalir()) ir("Admisiones"); }} largo={`Tienes ${admisiones} ${admisiones === 1 ? "solicitud de admisión nueva" : "solicitudes de admisión nuevas"}`} corto={`Tienes ${admisiones} ${admisiones === 1 ? "admisión nueva" : "admisiones nuevas"}`} />
         )}
-        {datos && pantalla === "Admisiones" && <Admisiones cambio={refrescarAvisos} irClases={() => ir("Clases")} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
+        {datos && pantalla === "Admisiones" && <Admisiones cambio={refrescarAvisos} irClases={() => ir("Clases")} irCobros={(id) => { ir("Cobros"); setACobrar(id); }} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Empleados" && <Empleados datos={datos} avisos={avisos} cambio={refrescarClases} irSolicitudes={() => ir("Solicitudes")} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Solicitudes" && <Solicitudes datos={datos} cambio={refrescarAvisos} irEmpleados={() => ir("Empleados")} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
+        {datos && pantalla === "Cobros" && <Cobros estudiante={aCobrar} />}
         {datos && pantalla === "Clases" && <Clases cambio={refrescarClases} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Entrevistas" && <Entrevistas cambio={refrescarAvisos} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Calendario" && <Calendario datos={datos} setSinGuardar={setSinGuardar} />}
