@@ -23,7 +23,7 @@ export type DetalleAdmision = Nulo<Omit<FormaAdmision, "name" | "birth_date" | "
   subjects: string[]; devices: string[]; slot: string | null; slots: Tanda[]; congregations: string[]; consent_at: string; consent_by: string; visit_at: string | null; test_result: string | null;
   student_id: string | null; student_code: string | null; photo: string | null; events: Evento[];
 };
-export type Parecido = { id: string; code: string; name: string; birth_date: string | null; active: boolean };
+export type Parecido = { id: string; code: string; name: string; birth_date: string | null; active: boolean; may_return?: "si" | "autorizacion" | "no" };
 export type Aprobado = { id?: string; code?: string; same?: Parecido[] };
 
 export const escuelasAdmision = () => pedir<EscuelaAdmision[]>("admission_form");

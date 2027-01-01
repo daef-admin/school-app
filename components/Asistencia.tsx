@@ -210,7 +210,7 @@ export default function Asistencia({ datos, sinGuardar, setSinGuardar, puedeSali
                     <div key={e.id} className={`row${avisar && !e.status ? " miss" : ""}`}>
                       <div className="persona">
                         <Foto nombre={e.name} foto={e.photo} />
-                        <div><div className="nombre">{e.name}</div><div className="codigo">{e.code}{e.no_images && <b className="sin-fotos">Sin fotos ni videos</b>}</div></div>
+                        <div><div className="nombre">{e.name}</div><div className="codigo">{e.code}{e.no_images && <b className="sin-fotos">Sin fotos ni videos</b>}{e.paused && <b className="sin-fotos">En pausa: que pase por la administración</b>}</div></div>
                       </div>
                       <div className="opts" role="group" aria-label={`${e.name}, ${e.code}`}>
                         {ESTADOS.map((o, k) => (

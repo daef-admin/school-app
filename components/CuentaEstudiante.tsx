@@ -3,16 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import Foto from "@/components/Foto";
 import Guardando from "@/components/Guardando";
-import { Campos, opciones, Pestanas, Texto, useEnvio } from "@/components/Piezas";
+import { Constancia } from "@/components/HojasEstudiante";
+import { opciones, Pestanas, Texto, useEnvio } from "@/components/Piezas";
 import Recibo from "@/components/Recibo";
+import Retiro from "@/components/Retiro";
 import { explicar, fechaLarga, sumarDias } from "@/lib/asistencia";
 import {
-  cobrar, concepto, FORMAS, noCobrar, nombreMes, pesos, porBanco, quitarComprobante, seFue, subirComprobante, suma, sumarMeses, verCuenta,
+  cobrar, concepto, FORMAS, noCobrar, nombreMes, pesos, porBanco, quitarComprobante, subirComprobante, suma, verCuenta,
   type Cargo, type Cuenta, type Recibo as Pago, type Tarifa,
 } from "@/lib/cobros";
 import { prepararAdjunto, type Adjunto } from "@/lib/empleo";
-
-const MOTIVOS = ["Cambio de horario", "Económico", "Se mudó", "Salud", "No regresó", "Otro"];
+import { verExpediente, type Expediente, type Salida } from "@/lib/expediente";
 
 // La cuenta de un estudiante: lo que debe, cobrarle y sus recibos.
 export default function CuentaEstudiante({ inicial, tarifa, volver, cambio }: { inicial: Cuenta; tarifa: Tarifa | null; volver: () => void; cambio: () => void }) {
@@ -29,9 +30,11 @@ export default function CuentaEstudiante({ inicial, tarifa, volver, cambio }: { 
   const [confirmado, setConfirmado] = useState(false);
   const subido = useRef<{ id: string; ruta: string } | null>(null);
   const archivo = useRef<HTMLInputElement>(null);
-  const [abierto, setAbierto] = useState<"perdonar" | "salida" | null>(null);
+  const [abierto, setAbierto] = useState<"perdonar" | null>(null);
   const [v, setV] = useState<Record<string, string>>({});
   const [recibo, setRecibo] = useState<Pago | null>(null);
+  const [retiro, setRetiro] = useState<Expediente | null>(null);
+  const [salida, setSalida] = useState<Salida | null>(null);
   const [mensaje, setMensaje] = useState("");
   const [calculando, setCalculando] = useState(false);
   const pago = useRef(crypto.randomUUID());
@@ -98,6 +101,9 @@ export default function CuentaEstudiante({ inicial, tarifa, volver, cambio }: { 
 
   if (recibo) return <Recibo pago={recibo} volver={() => setRecibo(null)} cambio={async (p) => { await releer().catch(() => undefined); setRecibo(p); }} />;
 
+  if (salida) return <Constancia s={salida} volver={() => setSalida(null)} />;
+  if (retiro) return <Retiro x={retiro} volver={() => setRetiro(null)} irCobros={() => setRetiro(null)} listo={(s) => { setRetiro(null); setSalida(s); void releer("Quedó registrado que dejó la academia.").catch(() => undefined); }} />;
+
   const fila = (x: Cargo, marcado: boolean, tocar: () => void) => (
     <label key={clave(x)} className="row marca">
       <input type="checkbox" checked={marcado} onChange={tocar} />
@@ -107,13 +113,6 @@ export default function CuentaEstudiante({ inicial, tarifa, volver, cambio }: { 
     </label>
   );
   const contacto = c.guardian ? [c.guardian.name, c.guardian.phone].filter(Boolean).join(", ") : c.phone;
-  const base = c.since && c.since > c.today ? c.since : `${c.today.slice(0, 7)}-01`;
-  const meses: { valor: string; texto: string }[] = [];
-  if (c.since) {
-    for (let m = base; m >= c.since; m = sumarMeses(m, -1)) meses.push({ valor: m, texto: nombreMes(m) });
-    meses.push({ valor: sumarMeses(c.since, -1), texto: "Nunca empezó: no debe nada" });
-  }
-
   return (
     <>
       <button className="pill" onClick={volver}>Volver a Cobros</button>
@@ -122,20 +121,9 @@ export default function CuentaEstudiante({ inicial, tarifa, volver, cambio }: { 
         <div className="cabeza">
           <Foto nombre={c.name} foto={c.photo} clase={`foto grande${c.active ? "" : " fuera"}`} />
           <div className="cabeza-texto"><h2>{c.name}</h2><p>{c.active ? c.classes.join(" y ") || "Todavía sin clase" : "Ya no estudia aquí"}</p><p className="codigo">{[c.code, c.school, contacto].filter(Boolean).join(" · ")}</p></div>
-          {c.active && abierto !== "salida" && <button className="pill" onClick={() => { setAbierto("salida"); setError(""); setV({ ultimo: base, motivo: "" }); }}>Dejó la academia</button>}
+          {c.active && <button className="pill" disabled={enviando} onClick={() => void enviar(async () => { setMensaje(""); setRetiro(await verExpediente(c.id)); })}>Dejó la academia</button>}
         </div>
 
-        {abierto === "salida" ? (
-          <div className="turno">
-            <h3>{c.name.split(" ")[0]} dejó la academia</h3>
-            <p>Sale de sus clases y deja de sumar meses. Si quedó debiendo algo, se conserva. Si regresa, conserva su código y paga la inscripción otra vez.</p>
-            <div className="arriba"><Campos valores={v} cambiar={poner} campos={[{ clave: "ultimo", texto: "Último mes que debe pagar", opciones: meses }, { clave: "motivo", texto: "Motivo", opciones: [{ valor: "", texto: "Escoge" }, ...opciones(MOTIVOS)] }]} /></div>
-            {error && <p role="alert" className="alerta">{error}</p>}
-            <div className="fila-pills arriba"><button className="pill alto baja" onClick={() => void enviar(async () => { await seFue(c.id, v.ultimo, v.motivo); await releer("Quedó registrado que dejó la academia."); })}>Registrar salida</button>
-              <button className="pill alto" onClick={() => { setAbierto(null); setError(""); }}>Cancelar</button></div>
-          </div>
-        ) : (
-          <>
             {viejos.length > 0 && (
               <div className="turno">
                 <h3>Quedó debiendo {pesos(suma(viejos))} de antes</h3>
@@ -182,8 +170,6 @@ export default function CuentaEstudiante({ inicial, tarifa, volver, cambio }: { 
               </div>
             )}
             {!actuales.length && !viejos.length && <p className="vacio">{c.active ? (tarifa ? "Tiene pagados todos los meses que se pueden adelantar." : "Esta escuela todavía no tiene su costo.") : `No debe nada.${c.left?.reason ? ` Se fue por: ${c.left.reason}.` : ""}`}</p>}
-          </>
-        )}
       </section>
 
       <section className="tarjeta" aria-label="Pagos">

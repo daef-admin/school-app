@@ -62,7 +62,6 @@ export const guardarCierre = (escuela: string, desde: string, hasta: string, tot
   llamar<Cierre>("save_closing", { p_school: escuela, p_from: desde, p_to: hasta, p_total: total, p_cash: efectivo, p_delivered: entregado, p_note: nota, p_receiver: recibe || null });
 export const anular = (pago: string, motivo: string) => llamar<Recibo>("void_payment", { p_id: pago, p_reason: motivo });
 export const noCobrar = (estudiante: string, motivo: string, total: number) => llamar<void>("waive_old_debt", { p_student: estudiante, p_reason: motivo, p_total: total });
-export const seFue = (estudiante: string, ultimo: string, motivo: string) => llamar<void>("student_left", { p_student: estudiante, p_last: ultimo, p_reason: motivo });
 export const guardarCuadre = (escuela: string, dia: string, esperado: number, contado: number, nota: string) =>
   llamar<void>("save_cash_count", { p_school: escuela, p_day: dia, p_expected: esperado, p_counted: contado, p_note: nota });
 

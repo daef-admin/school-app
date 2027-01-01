@@ -8,7 +8,8 @@ export type Quien = { tipo: "staff" | "student"; id: string; escuela: string; no
 // Las fotos y los documentos de una solicitud de empleo están en otro almacén: permiso/photo/archivo.jpg
 const ES_SOLICITUD = /^[^/]+\/(photo|cv|degree|work|training|other)\/[^/]+$/;
 // Los comprobantes de pago, en otro: escuela/voucher/estudiante/archivo.jpg
-const almacen = (ruta: string) => (/^[^/]+\/voucher\//.test(ruta) ? "vouchers" : ES_SOLICITUD.test(ruta) ? "applications" : "photos");
+// y la evidencia de una falta, en el suyo: escuela/conduct/estudiante/archivo.jpg
+const almacen = (ruta: string) => (/^[^/]+\/voucher\//.test(ruta) ? "vouchers" : /^[^/]+\/conduct\//.test(ruta) ? "conduct" : ES_SOLICITUD.test(ruta) ? "applications" : "photos");
 
 const guardadas = new Map<string, Promise<string>>();
 
