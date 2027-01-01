@@ -14,7 +14,7 @@ export type MisClases = {
 export type Periodo = { name: string; starts_on: string; ends_on: string };
 export type PeriodoCalendario = Periodo & { id: string; school: string | null; can_edit: boolean };
 
-export type Estudiante = { id: string; code: string; name: string; photo?: string | null; no_images?: boolean; status: Estado | null; notes: string | null };
+export type Estudiante = { id: string; code: string; name: string; photo?: string | null; no_images?: boolean; paused?: boolean; status: Estado | null; notes: string | null };
 export type Lista = {
   status: "held" | "cancelled" | null; cancel_reason: string | null; cancel_notes: string | null; break: Periodo | null; students: Estudiante[];
 };
@@ -127,6 +127,20 @@ const FRASES: Record<string, string> = {
   CLOSING_AHEAD: "El cierre no puede pasar del día de hoy.",
   COUNT_REQUIRED: "Escribe el efectivo que contaste.",
   COUNT_UNEXPLAINED: "Explica por qué hay diferencia.",
+  NAME_REQUIRED: "El nombre no puede quedar vacío.",
+  NOTE_KIND: "Escoge de qué es la nota.",
+  CONDUCT_INCOMPLETE: "Falta la gravedad, la norma, la fecha, los hechos o la medida.",
+  VERSION_REQUIRED: "Antes de aplicar esa medida, escucha al estudiante y escribe su versión.",
+  BAD_CONDUCT_DATE: "Revisa las fechas: no pueden ser futuras, y la familia no pudo saberlo antes de que pasara.",
+  CONDUCT_IN_EXIT: "Esta falta es la razón de su salida. Primero cambia en su retiro si puede regresar.",
+  CONDUCT_REQUIRED: "Primero registra la falta grave o gravísima que lo causó.",
+  EVIDENCE_UPLOAD: "No se pudo subir la evidencia. Revisa tu conexión y presiona Guardar otra vez.",
+  EXPLAIN_OTHER: "Escogiste Otros: explica la razón en las observaciones.",
+  BAD_EXIT_DATE: "La fecha de salida debe ser de los últimos 90 días.",
+  BAD_PAUSE_DATE: "La pausa no puede terminar antes de hoy.",
+  PAUSE_TOO_EARLY: "Solo se puede pausar por pagos cuando debe tres meses completos.",
+  ALREADY_PAUSED: "Ya tiene una pausa de ese tipo.",
+  RETURN_BLOCKED: "Su expediente dice que no puede regresar sin autorización. Ábrelo en Expedientes y revisa su retiro.",
   WRONG_STEP: "Esta solicitud cambió mientras la mirabas. Vuelve a la lista y ábrela otra vez.",
 };
 

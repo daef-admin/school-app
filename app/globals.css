@@ -325,3 +325,41 @@ h3.grupo { margin-top: 34px; }
 @media (max-width: 560px) { .dos-tablas { grid-template-columns: 1fr; } .cargos { margin: 14px -12px 0; padding: 4px 14px; } .cargos .marca { gap: 10px; } .cargos .nombre { font-size: 17px; } .cargos .monto { font-size: 18px; } }
 @media (max-width: 560px) { .dorado { font-size: 16px; } .solo-ancho { display: none; } .solo-celular { display: inline; } }
 @media (prefers-reduced-motion: reduce) { .giro { animation: none; } .pill { transition: none; } }
+
+/* Expedientes */
+.fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; margin: 20px 0; }
+.fichas .tarjeta { margin-top: 0; }
+.cabeza-tarjeta { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.cabeza-tarjeta + .row, .tarjeta > h3 + .row { margin-top: 6px; }
+.fichas ~ .tarjeta { margin-top: 20px; }
+.estado { display: inline-flex; align-items: center; min-height: 34px; border-radius: 999px; padding: 4px 16px; font-size: 15px; font-weight: 600; background: #e2f7ec; color: #14532d; }
+.estado.debe { background: #ffd23f; color: #0b1338; }
+.estado.fuera { background: #e3e8ef; color: #334155; }
+.estado.grave { background: #a33109; color: #fff; }
+.numero { font-size: 44px; font-weight: 700; line-height: 1; color: #001f7d; }
+.cifra-frase { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 18px; font-size: 17px; color: #334155; }
+.barra-asistencia { display: flex; gap: 3px; height: 16px; margin-top: 18px; border-radius: 99px; overflow: hidden; }
+.cuatro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; font-size: 15px; color: #334155; }
+.cuatro b { display: block; font-size: 24px; color: #0b1338; }
+.peso { display: flex; gap: 4px; margin-top: 18px; font-size: 16px; font-weight: 600; }
+.peso div { flex: 1; background: #dfe5fb; color: #001f7d; border-radius: 16px 4px 4px 16px; padding: 14px 16px; }
+.peso div + div { flex: 2; background: #1a38d6; color: #fff; border-radius: 4px 16px 16px 4px; }
+.peso b { display: block; font-size: 24px; }
+.tres-cosas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; margin-top: 16px; font-size: 17px; }
+.tres-cosas div { background: #fff; border-radius: 16px; padding: 16px 20px; }
+.tres-cosas b { display: block; }
+.entre { justify-content: space-between; }
+.en-aviso { margin-top: 14px; }
+.tarjeta a.pill { text-decoration: none; }
+.hoja .parrafo { margin-top: 12px; font-size: 17px; line-height: 1.5; }
+.hoja .parrafo.primero { margin-top: 28px; }
+.hoja .tabla-datos th { width: 190px; font-weight: 400; font-size: 16px; color: #4a5371; padding: 6px 8px 6px 0; border-bottom: 1px solid #d5daea; }
+.hoja .despedida { margin-top: 34px; font-size: 24px; color: #001f7d; }
+.hoja .titulo-hoja { margin-top: 26px; font-size: 19px; color: #001f7d; break-after: avoid; }
+.quien-hoja { display: flex; align-items: center; gap: 20px; font-size: 16px; }
+.nombre-hoja { font-size: 28px; font-weight: 700; line-height: 1.15; }
+.dos-cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
+.dos-cifras > div { background: #eef0f6; border-radius: 18px; padding: 16px 20px; }
+.dos-cifras .numero { margin: 8px 0; font-size: 40px; }
+.renglones i { display: block; height: 38px; border-bottom: 1px solid #aab3c8; }
+@media (max-width: 560px) { .dos-cifras { grid-template-columns: 1fr; } .numero { font-size: 38px; } }
