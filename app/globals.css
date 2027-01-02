@@ -38,6 +38,8 @@ input.campo { cursor: text; }
 .menu { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 12px max(24px, calc((100% - 1160px) / 2)); background: #fff; border-bottom: 1px solid #dbe2ea; }
 .menu .pill { flex: none; }
 .salir { margin-left: auto; }
+.ayuda { margin-left: auto; text-decoration: none; }
+.ayuda + .salir { margin-left: 0; }
 .wrap { max-width: 1160px; margin: 0 auto; padding: 24px; }
 
 /* Controles */
@@ -471,3 +473,29 @@ h3.grupo { margin-top: 34px; }
 }
 .pill.con-pendiente:hover, .submenu .pill.con-pendiente:hover, .pill.nav.con-pendiente:hover { background: #ffd23f; border-color: #e9b800; color: #0b1338; box-shadow: 0 0 0 5px rgba(255,210,63,.45); }
 .con-pendiente:hover .cuantos { background: #0b1338; color: #ffd23f; }
+
+/* Handbook: cada paso se toca y queda en verde; la tarea a medias se ve en amarillo */
+.manual-vista { display: block; width: 100%; height: auto; margin-top: 20px; border: 1px solid #dbe2ea; border-radius: 20px; }
+.manual-barra { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 20px; }
+.tarea { margin-top: 12px; border: 2px solid transparent; border-radius: 28px; background: #fff; overflow: hidden; }
+.tarea.va { border-color: #f5b800; }
+.tarea.lista { border-color: #0ead69; }
+.tarea-titulo { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 64px; padding: 12px 24px; border: 0; background: none; color: #0b1338; font: inherit; font-size: 19px; font-weight: 600; text-align: left; cursor: pointer; }
+.tarea-titulo:hover { background: #e2f7ec; }
+.tarea-titulo:focus-visible, .paso:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
+.tarea.va .estado { background: #ffd23f; color: #0b1338; }
+.tarea-titulo .estado { flex: none; }
+.tarea-dentro { padding: 2px 16px 20px; }
+.paso { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 8px; border: 0; border-radius: 28px; background: none; color: #0b1338; font: inherit; font-size: 17px; line-height: 1.4; text-align: left; cursor: pointer; }
+.paso:hover { background: #f3fcf7; }
+.paso .leccion-num { transition: background .15s; }
+.paso.hecho .leccion-num { background: #0b7a4b; color: #fff; }
+.paso.hecho .paso-texto { color: #5b677a; text-decoration: line-through; }
+.tarea-dentro .nota-tarea { margin: 12px 8px 0; font-size: 16px; line-height: 1.45; color: #334155; }
+.tarea-dentro ul { margin: 0; padding: 4px 8px 4px 30px; font-size: 17px; line-height: 1.45; }
+.tarea-dentro li + li { margin-top: 8px; }
+.tarea-dentro table { width: calc(100% - 16px); margin: 4px 8px; font-size: 16px; }
+.tarea-dentro .fila-pills { margin: 16px 8px 0; }
+.tarea-dentro table { border-collapse: collapse; }
+.tarea-dentro th, .tarea-dentro td { padding: 10px 12px 10px 0; border-bottom: 1px solid #e3e8ef; text-align: left; vertical-align: top; }
+@media (max-width: 560px) { .tarea-titulo { padding: 12px 18px; font-size: 17px; } .tarea-dentro { padding: 2px 8px 18px; } .paso { font-size: 16px; gap: 12px; } }
