@@ -80,6 +80,6 @@ export const plano = (s: string) => s.trim().toLowerCase().normalize("NFD").repl
 export const encaja = (x: { name: string; code: string }, buscar: string) => { const t = plano(`${x.name} ${x.code}`); return plano(buscar).split(" ").every((p) => t.includes(p)); };
 
 const PASOS: Record<string, string> = { accepted: "Admitido en la academia", returned: "Regresó a la academia", joined: "Entró a", left_class: "Salió de", completed: "Terminó", paused: "Clases en pausa", resumed: "Volvió de la pausa", left_school: "Dejó la academia" };
-export const suceso = (h: { on: string; what: string; detail: string | null }) => ({
-  a: ["joined", "left_class", "completed"].includes(h.what) ? `${PASOS[h.what]} ${h.detail}` : [PASOS[h.what] ?? h.what, h.detail].filter(Boolean).join(": "), b: fechaLarga(h.on),
+export const suceso = (h: { on: string; what: string; detail: string | null }, hoy: string) => ({
+  a: ["joined", "left_class", "completed"].includes(h.what) ? `${h.what === "joined" && h.on > hoy ? "Empieza en" : PASOS[h.what]} ${h.detail}` : [PASOS[h.what] ?? h.what, h.detail].filter(Boolean).join(": "), b: fechaLarga(h.on),
 });
