@@ -17,10 +17,7 @@ export default function Inicio({ nombre, grupos, pantallas, avisos, ir }: { nomb
   return (
     <>
       <h2 className="saludo">{saludo}{nombre ? `, ${nombre.split(" ")[0]}` : ""}</h2>
-      {espera.length > 0 && (
-        <section className="tarjeta"><h3>Te están esperando</h3>
-          {espera.map(([n, una, varias, p]) => <div key={p} className="row"><div className="crece nombre">{n} {n === 1 ? una : varias}</div><button className="pill nav" onClick={() => ir(p)}>Ver {p.toLowerCase()}</button></div>)}</section>
-      )}
+      {espera.length > 0 && <div className="esperan">{espera.map(([n, una, varias, p]) => <button key={p} type="button" className="espera" onClick={() => ir(p)}>{n} {n === 1 ? una : varias}</button>)}</div>}
       <div className="grupos">
         {grupos.map((g) => (
           <section key={g.nombre} className="tarjeta"><h3>{g.nombre}</h3><p className="detalle">{g.texto}</p>
