@@ -97,7 +97,7 @@ export default function Sistema() {
   const grupos: Grupo[] = esAdmin ? GRUPOS.map((g) => (g.nombre === "Recursos Humanos" ? { ...g, pantallas: [...g.pantallas, ...entrevistas] } : g))
     : datos?.staff || !avisos?.is_reviewer ? [{ ...DE_MAESTRO, pantallas: [...DE_MAESTRO.pantallas, ...entrevistas] }] : [];
   const grupo = grupos.find((g) => g.pantallas.includes(pantalla));
-  const cuantos: Record<string, number> = { Admisiones: avisos?.admissions_new ?? 0, Solicitudes: avisos?.applications_new ?? 0, Entrevistas: avisos?.reviews_pending ?? 0 };
+  const cuantos: Record<string, number> = { Admisiones: avisos?.admissions_new ?? 0, Solicitudes: (avisos?.applications_new ?? 0) + (avisos?.interviews_to_schedule ?? 0) + (avisos?.opinions_ready ?? 0), Entrevistas: avisos?.reviews_pending ?? 0 };
   const pasar = (p: string) => { if (p !== pantalla && puedeSalir()) { ir(p); window.scrollTo(0, 0); } };
   const pastilla = (texto: string, activa: boolean, n: number, tocar: () => void) => (
     <button key={texto} className={`pill${activa ? " nav" : ""}`} aria-current={activa ? "page" : undefined} onClick={tocar}>{texto}{n > 0 && <span className="cuantos"><span className="solo-lector">, </span>{n}<span className="solo-lector"> por atender</span></span>}</button>
