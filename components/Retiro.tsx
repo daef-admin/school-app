@@ -12,12 +12,12 @@ import type { Valores } from "@/lib/personal";
 const AVISO = ["El estudiante", "La madre", "El padre", "El tutor", "Nadie avisó"];
 
 // La única forma de salir de la academia, desde el expediente o desde Cobros.
-export default function Retiro({ x, volver, listo, irCobros }: { x: Expediente; volver: () => void; listo: (s: Salida) => void; irCobros?: () => void }) {
+export default function Retiro({ x, falta, volver, listo, irCobros }: { x: Expediente; falta?: string; volver: () => void; listo: (s: Salida) => void; irCobros?: () => void }) {
   const este = `${x.today.slice(0, 7)}-01`;
   const base = x.since && x.since > este ? x.since : este;
   const faltas = x.conduct.filter((f) => !f.voided_at && f.level !== "leve");
-  const [tipo, setTipo] = useState("familia");
-  const [v, setV] = useState<Valores>({ left_on: x.today, last_month: base, told_by: "", reason: "", notes: "", conduct_id: faltas[0]?.id ?? "", may_return: "autorizacion" });
+  const [tipo, setTipo] = useState(falta ? "disciplina" : "familia");
+  const [v, setV] = useState<Valores>({ left_on: x.today, last_month: base, told_by: "", reason: "", notes: "", conduct_id: falta ?? faltas[0]?.id ?? "", may_return: "autorizacion" });
   const { enviando, error, setError, enviar } = useEnvio();
   const poner = (k: string, y: string) => { setV((z) => ({ ...z, [k]: y })); setError(""); };
   const nombre = x.name.split(" ")[0];
@@ -47,7 +47,7 @@ export default function Retiro({ x, volver, listo, irCobros }: { x: Expediente; 
         </div>
         <div className="turno">
           <h3>La salida</h3>
-          <div className="arriba"><Pestanas nombre="Quién lo decidió" actual={tipo} elegir={(t) => { setTipo(t); setError(""); }} lista={[{ valor: "familia", texto: "La familia o el estudiante lo decidió" }, { valor: "disciplina", texto: "Medida disciplinaria" }]} /></div>
+          <div className="arriba"><Pestanas nombre="Quién lo decidió" actual={tipo} elegir={(t) => { setTipo(t); setError(""); }} lista={[{ valor: "familia", texto: "La familia o el estudiante lo decidió" }, { valor: "disciplina", texto: "Desvinculación por conducta" }]} /></div>
           {disciplina && !faltas.length ? <p className="recado">Para esto hace falta una falta grave o gravísima registrada, con la versión del estudiante. Regístrala primero en <b>Conducta</b>, en su expediente.</p> : (
             <>
               <div className="arriba"><Campos valores={v} cambiar={poner} campos={[{ clave: "left_on", texto: "Fecha de salida", tipo: "date" }, { clave: "last_month", texto: "Último mes que debe pagar", opciones: meses },

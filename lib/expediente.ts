@@ -46,7 +46,7 @@ export const corregirEstudiante = (id: string, v: Valores) => llamar<void>("corr
 export const guardarFalta = (falta: string, estudiante: string, v: Valores) => llamar<void>("save_conduct", { p_id: falta, p_student: estudiante, p_data: v });
 export const decidirFalta = (falta: string, version: string, medida: string, aviso: string) => llamar<void>("decide_conduct", { p_id: falta, p_version: version, p_measure: medida, p_family_told_on: aviso || null });
 export const anularFalta = (falta: string, motivo: string) => llamar<void>("void_conduct", { p_id: falta, p_reason: motivo });
-export const pausar = (id: string, tipo: Pausa["kind"], hasta: string, nota: string) => llamar<void>("pause_student", { p_student: id, p_kind: tipo, p_until: hasta || null, p_notes: nota });
+export const pausar = (id: string, nota: string) => llamar<void>("pause_student", { p_student: id, p_kind: "pago", p_until: null, p_notes: nota });
 export const quitarPausa = (pausa: string, motivo: string) => llamar<void>("lift_pause", { p_id: pausa, p_why: motivo });
 export const retirarDeLaAcademia = (id: string, v: Valores) => llamar<Salida>("withdraw_from_school", { p_student: id, p_data: v });
 export const cambiarRegreso = (id: string, regla: Regreso, motivo: string) => llamar<void>("set_return", { p_student: id, p_rule: regla, p_why: motivo });
@@ -79,7 +79,7 @@ export const porciento = (a: Asistio) => (a.total ? Math.round((vino(a) / a.tota
 export const plano = (s: string) => s.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
 export const encaja = (x: { name: string; code: string }, buscar: string) => { const t = plano(`${x.name} ${x.code}`); return plano(buscar).split(" ").every((p) => t.includes(p)); };
 
-const PASOS: Record<string, string> = { accepted: "Admitido en la academia", returned: "Regresó a la academia", joined: "Entró a", left_class: "Salió de", completed: "Terminó", paused: "Clases en pausa", resumed: "Volvió de la pausa", left_school: "Dejó la academia" };
+const PASOS: Record<string, string> = { accepted: "Admitido en la academia", returned: "Regresó a la academia", joined: "Entró a", left_class: "Salió de", completed: "Terminó", paused: "Suspensión", resumed: "Volvió de la suspensión", left_school: "Dejó la academia" };
 export const suceso = (h: { on: string; what: string; detail: string | null }, hoy: string) => ({
   a: ["joined", "left_class", "completed"].includes(h.what) ? `${h.what === "joined" && h.on > hoy ? "Empieza en" : PASOS[h.what]} ${h.detail}` : [PASOS[h.what] ?? h.what, h.detail].filter(Boolean).join(": "), b: fechaLarga(h.on),
 });

@@ -10,7 +10,7 @@ import { abrirArchivo } from "@/lib/fotos";
 import { diaDe, type Valores } from "@/lib/personal";
 
 // Registrar una falta, o seguir con una: la versión del estudiante, la medida y cuándo se le dijo a la familia.
-export default function Conducta({ x, falta, volver, listo, setSinGuardar }: { x: Expediente; falta: Falta | null; volver: () => void; listo: (m: string) => void; setSinGuardar: (v: boolean) => void }) {
+export default function Conducta({ x, falta, volver, listo, setSinGuardar }: { x: Expediente; falta: Falta | null; volver: () => void; listo: (m: string, salida?: string) => void; setSinGuardar: (v: boolean) => void }) {
   const [normas, setNormas] = useState<Normas | null>(null);
   const [nivel, setNivel] = useState<Nivel>(falta?.level ?? "leve");
   const [v, setV] = useState<Valores>({ letter: falta?.letter ?? "", happened_on: falta?.happened_on ?? x.today, reported_by: falta?.reported_by ?? "", facts: "", student_version: falta?.student_version ?? "", measure: falta?.measure ?? "", family_told_on: falta?.family_told_on ?? "", anular: "" });
@@ -28,6 +28,8 @@ export default function Conducta({ x, falta, volver, listo, setSinGuardar }: { x
   const anulada = !!falta?.voided_at;
   const faltaVersion = !!medidas.find((m) => m.name === v.measure)?.needs_version && !v.student_version.trim();
 
+  const sale = v.measure === "Desvinculación" && x.active;   // la falta se guarda primero, y de ahí se registra la salida
+
   const guardar = () => {
     if (!falta && !v.letter) return setError("Escoge la norma que incumplió.");
     if (!falta && !v.facts.trim()) return setError("Escribe los hechos.");
@@ -41,7 +43,7 @@ export default function Conducta({ x, falta, volver, listo, setSinGuardar }: { x
         subida.current = null;
       }
       setSinGuardar(false);
-      listo(falta ? "Falta actualizada." : "Falta registrada.");
+      listo(falta ? "Falta actualizada." : "Falta registrada.", sale ? falta?.id ?? id.current : undefined);
     });
   };
 
@@ -81,6 +83,7 @@ export default function Conducta({ x, falta, volver, listo, setSinGuardar }: { x
             <h3>Lo que se decidió</h3>
             <div className="arriba"><Campos valores={v} cambiar={poner} campos={[{ clave: "measure", texto: "Medida", opciones: [{ valor: "", texto: "Escoge" }, ...medidas.map((m) => ({ valor: m.name, texto: m.name }))] }, { clave: "family_told_on", texto: "Se informó a la familia el", tipo: "date" }]} /></div>
             {faltaVersion && <p className="recado">Para aplicar esta medida, primero escucha al estudiante y escribe su versión.</p>}
+            {sale && <p className="recado">Deja la academia por completo: sale de sus clases y no se le cobran más meses. En el paso siguiente escoges la fecha y si puede regresar.</p>}
             {nivel === "gravisima" && <p className="alerta">Si hay sospecha de abuso o peligro para un menor, primero se protege a la persona afectada y se denuncia ante las autoridades. Este registro no reemplaza la denuncia.</p>}
           </div>
         )}
@@ -88,7 +91,7 @@ export default function Conducta({ x, falta, volver, listo, setSinGuardar }: { x
         {anulando ? (
           <div className="turno"><h3>Anular esta falta</h3><p>Si no fue así, o se escribió en la persona equivocada. Queda tachada, con el motivo.</p><Texto id="motivo-falta" titulo="Motivo" valor={v.anular} cambiar={(y) => poner("anular", y)} />
             <div className="fila-pills arriba"><button className="pill alto baja" onClick={() => void enviar(async () => { await anularFalta(falta!.id, v.anular); setSinGuardar(false); listo("Falta anulada."); })}>Anular falta</button><button className="pill alto" onClick={() => { setAnulando(false); setError(""); }}>Cancelar</button></div></div>
-        ) : !anulada && <div className="botones derecha">{falta && <button className="pill alto" onClick={() => setAnulando(true)}>Anular falta</button>}<button className="pill alto" onClick={volver}>Cancelar</button><button className="pill save" onClick={guardar}>{falta ? "Guardar cambios" : "Guardar falta"}</button></div>}
+        ) : !anulada && <div className="botones derecha">{falta && <button className="pill alto" onClick={() => setAnulando(true)}>Anular falta</button>}<button className="pill alto" onClick={volver}>Cancelar</button><button className="pill save" onClick={guardar}>{sale ? "Guardar y registrar la salida" : falta ? "Guardar cambios" : "Guardar falta"}</button></div>}
       </section>
       {enviando && <Guardando />}
     </>

@@ -22,15 +22,15 @@ export function BarraAsistencia({ a }: { a: Asistio }) {
   if (!a.total) return <p className="vacio">Todavía no hay asistencia guardada.</p>;
   return (
     <>
-      <div className="cifra-frase"><div className="numero">{porciento(a)}%</div><p>Vino a {vino(a)} de {a.total} clases</p></div>
+      <div className="cifra-frase"><div className="numero">{porciento(a)}%</div><p>Vino a {vino(a)} de {a.total} {a.total === 1 ? "clase" : "clases"}</p></div>
       <div className="barra-asistencia" aria-hidden="true">{PARTES.filter(([k]) => a[k] > 0).map(([k, , color]) => <div key={k} style={{ flex: a[k], background: color }} />)}</div>
       <div className="cuatro">{PARTES.map(([k, texto]) => <div key={k}><b>{a[k]}</b>{texto}</div>)}</div>
     </>
   );
 }
 
-type Vista = { que: "retiro" } | { que: "falta"; falta: Falta | null } | { que: "constancia"; salida: Salida } | { que: "reunion" } | null;
-type Abierto = "nota" | "datos" | "pausa-pago" | "pausa-conducta" | "volver" | "regreso" | null;
+type Vista = { que: "retiro"; falta?: string } | { que: "falta"; falta: Falta | null } | { que: "constancia"; salida: Salida } | { que: "reunion" } | null;
+type Abierto = "nota" | "datos" | "pausa-pago" | "volver" | "regreso" | null;
 type Props = { irCobros: (id: string) => void; irReportes: () => void; cambio: () => void; setSinGuardar: (v: boolean) => void; puedeSalir: () => boolean };
 
 export default function Expedientes({ irCobros, irReportes, cambio, setSinGuardar, puedeSalir }: Props) {
@@ -59,8 +59,8 @@ export default function Expedientes({ irCobros, irReportes, cambio, setSinGuarda
   const alExpediente = () => { if (!puedeSalir()) return; setSinGuardar(false); setVista(null); setError(""); window.scrollTo(0, 0); };
   const irA = (w: Vista) => { if (!puedeSalir()) return; setSinGuardar(false); setAbierto(null); setMensaje(""); setError(""); setVista(w); window.scrollTo(0, 0); };
 
-  if (x && vista?.que === "retiro") return <Retiro x={x} volver={alExpediente} irCobros={() => irCobros(x.id)} listo={(s) => { void traer(x.id).catch(() => undefined); void cargar(); cambio(); setVista({ que: "constancia", salida: s }); window.scrollTo(0, 0); }} />;
-  if (x && vista?.que === "falta") return <Conducta x={x} falta={vista.falta} volver={alExpediente} setSinGuardar={setSinGuardar} listo={(m) => { setVista(null); void enviar(() => releer(m)); window.scrollTo(0, 0); }} />;
+  if (x && vista?.que === "retiro") return <Retiro x={x} falta={vista.falta} volver={alExpediente} irCobros={() => irCobros(x.id)} listo={(s) => { void traer(x.id).catch(() => undefined); void cargar(); cambio(); setVista({ que: "constancia", salida: s }); window.scrollTo(0, 0); }} />;
+  if (x && vista?.que === "falta") return <Conducta x={x} falta={vista.falta} volver={alExpediente} setSinGuardar={setSinGuardar} listo={(m, salida) => { setVista(null); void enviar(async () => { await releer(m); if (salida) setVista({ que: "retiro", falta: salida }); }); window.scrollTo(0, 0); }} />;
   if (vista?.que === "constancia") return <Constancia s={vista.salida} volver={alExpediente} />;
   if (x && vista?.que === "reunion") return <HojaReunion x={x} volver={alExpediente} />;
 
@@ -68,7 +68,9 @@ export default function Expedientes({ irCobros, irReportes, cambio, setSinGuarda
     const suya = x.people[0];
     const debe = x.money.due + x.money.old;
     const salida = !x.active ? x.exits[0] : undefined;
-    const grave = x.conduct.some((f) => !f.voided_at && f.level !== "leve");
+    const graves = x.conduct.filter((f) => !f.voided_at && f.level !== "leve");
+    const decidida = graves.find((f) => f.measure === "Desvinculación");   // se decidió, y todavía falta registrar la salida
+    const grave = decidida ?? graves[0];
     const formulario = (titulo: string, explica: string, cuerpo: ReactNode, boton: string, accion: () => Promise<void>) => (
       <div className="turno"><h3>{titulo}</h3><p>{explica}</p>{cuerpo}{error && <p role="alert" className="alerta">{error}</p>}
         <div className="fila-pills arriba"><button className="pill nav alto" onClick={() => void enviar(accion)}>{boton}</button><button className="pill alto" onClick={cerrar}>Cancelar</button></div></div>
@@ -79,10 +81,10 @@ export default function Expedientes({ irCobros, irReportes, cambio, setSinGuarda
         {mensaje && <p role="status" className="ya-guardada">{mensaje}</p>}
         {x.pauses.map((p) => (
           <div key={p.id} className="aviso"><div className="aviso-titulo">{p.kind === "pago" ? "Suspensión por Retraso en Pago" : "Suspensión por Conducta"}</div>
-            <div>Desde el {fechaLarga(p.starts_on)}{p.until ? ` hasta el ${fechaLarga(p.until)}` : ""}. {p.notes} ({p.by})</div>
+            <div>Desde el {fechaLarga(p.starts_on)}{p.until ? ` hasta el ${fechaLarga(p.until)}` : ""}. {p.notes} ({p.by}){p.kind === "pago" && ". Mientras dure, no se le suman meses."}</div>
             {abierto === "volver" && v.pausa === p.id ? <div className="en-aviso"><Campos valores={v} cambiar={poner} campos={[{ clave: "porque", texto: "¿Por qué vuelve a clases?" }]} />{error && <p role="alert" className="fuerte">{error}</p>}
-              <div className="fila-pills"><button className="pill" onClick={() => void enviar(async () => { await quitarPausa(p.id, v.porque ?? ""); await releer("Vuelve a clases."); })}>Terminar la pausa</button><button className="pill" onClick={cerrar}>Cancelar</button></div></div>
-              : <button className="pill" onClick={() => abre("volver", { pausa: p.id, porque: "" })}>Terminar la pausa</button>}</div>
+              <div className="fila-pills"><button className="pill" onClick={() => void enviar(async () => { await quitarPausa(p.id, v.porque ?? ""); await releer("Vuelve a clases."); })}>Terminar la suspensión</button><button className="pill" onClick={cerrar}>Cancelar</button></div></div>
+              : <button className="pill" onClick={() => abre("volver", { pausa: p.id, porque: "" })}>Terminar la suspensión</button>}</div>
         ))}
         <section className="tarjeta">
           <div className="cabeza">
@@ -114,9 +116,9 @@ export default function Expedientes({ irCobros, irReportes, cambio, setSinGuarda
           <section className="tarjeta"><div className="cabeza-tarjeta"><h3>Pagos</h3>{debe > 0 && <span className="estado debe">{x.money.overdue || x.money.old > 0 ? "Atrasado" : "Le toca pagar"}</span>}</div>
             <div className="numero arriba">{debe > 0 ? pesos(debe) : "Al día"}</div>
             {x.money.old > 0 && x.active && <p className="detalle">Incluye {pesos(x.money.old)} de antes de irse.</p>}
-            {x.active && x.money.alert !== "bien" && !x.pauses.some((p) => p.kind === "pago") && <p className="alerta">Debe {x.money.months_behind} meses completos. {x.money.alert === "aviso" ? "Es el momento de llamar a la familia para buscar cómo ponerse al día." : "Si ya se habló con la familia y no hay un acuerdo, puedes pausar sus clases."}</p>}
-            <div className="fila-pills arriba"><button className="pill" onClick={() => irCobros(x.id)}>Abrir su cuenta en Cobros</button>{x.money.alert === "pausa" && x.active && !x.pauses.some((p) => p.kind === "pago") && <button className="pill" onClick={() => abre("pausa-pago", { porque: "" })}>Pausar clases</button>}</div>
-            {abierto === "pausa-pago" && formulario("Suspensión por Retraso en Pago", "No es una expulsión: conserva su lugar, y cuando se ponga al día vuelve solo. El maestro no ve el motivo.", <Texto id="porque-pausa" titulo="¿Qué se habló con la familia?" valor={v.porque ?? ""} cambiar={(y) => poner("porque", y)} />, "Pausar clases", async () => { await pausar(x.id, "pago", "", v.porque ?? ""); await releer("Sus clases quedaron en pausa."); })}</section>
+            {x.active && x.money.alert !== "bien" && !x.pauses.some((p) => p.kind === "pago") && <p className="alerta">Debe {x.money.months_behind} meses completos. {x.money.alert === "aviso" ? "Es el momento de llamar a la familia para buscar cómo ponerse al día." : "Si ya se habló con la familia y no hay un acuerdo, puedes suspender sus clases."}</p>}
+            <div className="fila-pills arriba"><button className="pill" onClick={() => irCobros(x.id)}>Abrir su cuenta en Cobros</button>{x.money.alert === "pausa" && x.active && !x.pauses.some((p) => p.kind === "pago") && <button className="pill" onClick={() => abre("pausa-pago", { porque: "" })}>Suspender clases</button>}</div>
+            {abierto === "pausa-pago" && formulario("Suspensión por Retraso en Pago", "No es una expulsión: conserva su lugar, no se le suman más meses, y cuando se ponga al día vuelve solo. El maestro no ve el motivo.", <Texto id="porque-pausa" titulo="¿Qué se habló con la familia?" valor={v.porque ?? ""} cambiar={(y) => poner("porque", y)} />, "Suspender clases", async () => { await pausar(x.id, v.porque ?? ""); await releer("Quedó suspendido."); })}</section>
           <section className="tarjeta"><div className="cabeza-tarjeta"><h3>Asistencia</h3><button className="pill" onClick={irReportes}>Ver reportes</button></div><BarraAsistencia a={x.attendance} /></section>
           <section className="tarjeta"><h3>Calificaciones</h3><p className="detalle arriba">Aquí saldrá su promedio y si va camino a ser promovido. Hace falta un 85.</p>
             <div className="peso"><div><b>25%</b>Asistencia</div><div><b>75%</b>Desempeño</div></div><p className="codigo arriba">Se activa cuando construyamos el registro de calificaciones.</p></section>
@@ -135,8 +137,8 @@ export default function Expedientes({ irCobros, irReportes, cambio, setSinGuarda
             <button className="pill" aria-label="Quitar esta nota" onClick={() => { if (window.confirm("¿Quitar esta nota?")) void enviar(async () => { await quitarNota(n.id); await releer("Nota quitada."); }); }}>Quitar</button></div>)}
           {!x.notes.length && abierto !== "nota" && <p className="vacio">Todavía no hay notas.</p>}</section>
 
-        <section className="tarjeta"><div className="cabeza-tarjeta"><h3>Conducta</h3><div className="fila-pills"><span className="estado fuera">Solo administración</span>{grave && x.active && !x.pauses.some((p) => p.kind === "conducta") && <button className="pill" onClick={() => abre("pausa-conducta", { porque: "", hasta: "" })}>Pausar clases</button>}<button className="pill" onClick={() => irA({ que: "falta", falta: null })}>Registrar falta</button></div></div>
-          {abierto === "pausa-conducta" && formulario("Suspensión por Conducta", "El maestro verá que está en pausa, pero no el motivo.", <><div className="arriba"><Campos valores={v} cambiar={poner} campos={[{ clave: "hasta", texto: "Último día de la pausa (vacío si no se sabe)", tipo: "date" }]} /></div><Texto id="porque-pausa-c" titulo="Motivo" valor={v.porque ?? ""} cambiar={(y) => poner("porque", y)} /></>, "Pausar clases", async () => { await pausar(x.id, "conducta", v.hasta ?? "", v.porque ?? ""); await releer("Sus clases quedaron en pausa."); })}
+        <section className="tarjeta"><div className="cabeza-tarjeta"><h3>Conducta</h3><div className="fila-pills"><span className="estado fuera">Solo administración</span>{grave && x.active && <button className="pill" onClick={() => irA({ que: "retiro", falta: grave.id })}>Desvincular</button>}<button className="pill" onClick={() => irA({ que: "falta", falta: null })}>Registrar falta</button></div></div>
+          {decidida && x.active && <p className="alerta">Se decidió desvincularlo, pero falta registrar la salida. Presiona Desvincular.</p>}
           {x.conduct.map((f) => <div key={f.id} className="row"><div className="crece"><div className={`cargo linea-texto${f.voided_at ? " tachado" : ""}`}>{f.rule}</div><div className="codigo">{fechaLarga(f.happened_on)} · {f.voided_at ? `Anulada: ${f.void_reason}` : f.measure}</div></div><span className={`estado${f.voided_at ? " fuera" : f.level === "gravisima" ? " grave" : " debe"}`}>{f.voided_at ? "Anulada" : NIVELES[f.level].texto}</span><button className="pill" aria-label={`Ver la falta: ${f.rule}`} onClick={() => irA({ que: "falta", falta: f })}>Ver</button></div>)}
           {!x.conduct.length && <p className="vacio">Sin faltas registradas.</p>}</section>
 
@@ -163,7 +165,7 @@ export default function Expedientes({ irCobros, irReportes, cambio, setSinGuarda
       <section className="tarjeta lista arriba" aria-label="Expedientes">
         {visibles.map((e) => (
           <div key={e.id} className="row"><div className="persona"><Foto nombre={e.name} foto={e.photo} clase={`foto${e.active ? "" : " fuera"}`} /><div><div className="nombre">{e.name}</div><div className="codigo">{e.code} · {e.school}</div></div></div>
-            <div className="periodo"><div className="cargo">{e.active ? e.classes.join(" y ") || "Sin clase" : "Ya no estudia aquí"}</div>{e.active && (e.paused ? <b className="sin-fotos">Clases en pausa</b> : e.pay_alert === "aviso" ? <b className="sin-fotos">Debe dos meses: llamar a la familia</b> : e.pay_alert === "pausa" ? <b className="sin-fotos">Debe tres meses o más</b> : null)}</div>
+            <div className="periodo"><div className="cargo">{e.active ? e.classes.join(" y ") || "Sin clase" : "Ya no estudia aquí"}</div>{e.active && (e.paused ? <b className="sin-fotos">Suspendido por retraso en pago</b> : e.pay_alert === "aviso" ? <b className="sin-fotos">Debe dos meses: llamar a la familia</b> : e.pay_alert === "pausa" ? <b className="sin-fotos">Debe tres meses o más</b> : null)}</div>
             <button className="pill ver" disabled={enviando} aria-label={`Ver el expediente de ${e.name}`} onClick={() => abrir(e.id)}>Ver expediente</button></div>
         ))}
         {!visibles.length && <p className="vacio centro">{buscar.trim() ? "No encontré a nadie con ese nombre o código." : grupo === "atencion" ? "Nadie pide atención ahora." : "No hay nadie aquí."}</p>}

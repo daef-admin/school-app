@@ -137,9 +137,9 @@ const FRASES: Record<string, string> = {
   EVIDENCE_UPLOAD: "No se pudo subir la evidencia. Revisa tu conexión y presiona Guardar otra vez.",
   EXPLAIN_OTHER: "Escogiste Otros: explica la razón en las observaciones.",
   BAD_EXIT_DATE: "La fecha de salida debe ser de los últimos 90 días.",
-  BAD_PAUSE_DATE: "La pausa no puede terminar antes de hoy.",
-  PAUSE_TOO_EARLY: "Solo se puede pausar por pagos cuando debe tres meses completos.",
-  ALREADY_PAUSED: "Ya tiene una pausa de ese tipo.",
+  BAD_PAUSE_DATE: "La suspensión no puede terminar antes de hoy.",
+  PAUSE_TOO_EARLY: "Solo se puede suspender cuando debe tres meses completos.",
+  ALREADY_PAUSED: "Ya está suspendido.",
   RETURN_BLOCKED: "Su expediente dice que no puede regresar sin autorización. Ábrelo en Expedientes y revisa su retiro.",
   WRONG_STEP: "Esta solicitud cambió mientras la mirabas. Vuelve a la lista y ábrela otra vez.",
 };
