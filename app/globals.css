@@ -416,6 +416,25 @@ h3.grupo { margin-top: 34px; }
 @media (max-width: 560px) { .tracker { min-height: 120px; padding: 18px; gap: 16px; } .tracker-nivel { width: 80px; height: 80px; font-size: 30px; } .tracker-nombre { font-size: 24px; } .titulo-tracker { font-size: 28px; } }
 .quien-hoja + .ficha { margin-top: 20px; }
 
+/* Evaluaciones del tracker: amarillo cuando toca, verde cuando ya se aplicó */
+.tres-cifras.cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.evaluacion { margin: 12px 0; padding: 0 18px; border: 2px solid #c9d3f5; border-radius: 30px; background: #f5f7fd; }
+.evaluacion .leccion-fila { padding: 11px 0; }
+.evaluacion .leccion-fila:hover { background: none; }
+.evaluacion:hover { border-color: #0ead69; background: #e2f7ec; }
+.evaluacion .leccion-num { background: #001f7d; color: #fff; }
+.evaluacion.pendiente { border-color: #f5b800; background: #fff6d6; }
+.evaluacion.pendiente .leccion-num { background: #ffd23f; color: #0b1338; }
+.evaluacion.hecha { border-color: #0ead69; background: #f3fcf7; }
+.evaluacion.hecha .leccion-num { background: #0b7a4b; color: #fff; }
+.evaluacion-estado { flex: none; font-size: 15px; font-weight: 600; }
+.tarjeta.toca-evaluar { border: 2px solid #f5b800; background: #fff6d6; }
+.toca-evaluar .estado { background: #ffd23f; color: #0b1338; }
+.aviso-evaluar { padding: 9px 18px; border-radius: 99px; background: #ffd23f; color: #0b1338; }
+.fila-evaluacion td { background: #eef0f6; font-weight: 600; }
+@media (max-width: 560px) { .evaluacion .leccion-fila { display: grid; grid-template-columns: 38px 1fr; gap: 2px 16px; } .evaluacion-estado { grid-column: 2; } }
+@media (max-width: 760px) { .tres-cifras.cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* Menú por grupos e Inicio */
 .submenu { background: #e6eafa; border-bottom-color: #cfd7f0; padding-top: 10px; padding-bottom: 10px; }
 .submenu .pill { min-height: 40px; border-color: transparent; background: transparent; color: #001f7d; }
