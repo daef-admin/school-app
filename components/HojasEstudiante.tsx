@@ -30,16 +30,17 @@ const unir = (xs: string[]) => xs.join("; ");
 // Nunca dice montos, ni si se pueden perdonar. Una salida por disciplina lleva un texto neutral, sin contar la falta.
 export function Constancia({ s, volver }: { s: Salida; volver: () => void }) {
   const nombre = s.student.split(" ")[0];
+  const sinEmpezar = !!s.entered_on && s.entered_on > s.left_on;   // se inscribió, pero se fue antes de su primer día
   const firma = s.minor && s.guardian ? { nombre: s.guardian.name, que: [s.guardian.relationship, "responsable del estudiante"].filter(Boolean).join(", ") } : { nombre: s.student, que: "Estudiante" };
   return (
     <Papel titulo="Constancia de Retiro" debajo={`${s.school} · ${s.code}`} archivo={`Constancia ${s.code} ${s.student}`} volver={volver}>
       <dl className="ficha">
         <div><dt>Estudiante</dt><dd>{s.student}</dd></div><div><dt>Código</dt><dd>{s.student_code}</dd></div>
-        {s.entered_on && <div><dt>Entró</dt><dd>{fechaLarga(s.entered_on)}</dd></div>}<div><dt>Salió</dt><dd>{fechaLarga(s.left_on)}</dd></div>
+        {s.entered_on && !sinEmpezar && <div><dt>Entró</dt><dd>{fechaLarga(s.entered_on)}</dd></div>}<div><dt>Salió</dt><dd>{fechaLarga(s.left_on)}</dd></div>
       </dl>
-      <p className="parrafo primero">Liahona Academy hace constar que {s.student} deja de estudiar en la academia desde el {fechaLarga(s.left_on)}.</p>
+      <p className="parrafo primero">Liahona Academy hace constar que {s.student} {sinEmpezar ? "retiró su inscripción antes de comenzar las clases, con fecha del" : "deja de estudiar en la academia desde el"} {fechaLarga(s.left_on)}.</p>
       <table className="tabla-datos"><tbody>
-        {s.classes.length > 0 && <tr><th scope="row">Clases que tomaba</th><td>{unir(s.classes)}</td></tr>}
+        {s.classes.length > 0 && <tr><th scope="row">{sinEmpezar ? "Iba a tomar" : "Clases que tomaba"}</th><td>{unir(s.classes)}</td></tr>}
         {s.kind === "disciplina" ? <tr><th scope="row">Decisión</th><td>Tomada por la administración de la academia</td></tr> : (<>
           {SE_IMPRIME.includes(s.reason) && <tr><th scope="row">Motivo</th><td>{s.reason}</td></tr>}
           {s.told_by && s.told_by !== "Nadie avisó" && <tr><th scope="row">Avisó</th><td>{s.told_by}</td></tr>}</>)}
@@ -48,8 +49,8 @@ export function Constancia({ s, volver }: { s: Salida; volver: () => void }) {
         <p className="parrafo primero">Conservamos su código, <b>{s.student_code}</b>, y su historial. Cualquier solicitud futura de reingreso será evaluada por la administración de la academia.</p>
         <p className="parrafo">Le deseamos lo mejor, y también a su familia.</p></>) : (<>
         <h3 className="despedida">Nos duele verte partir, {nombre}</h3>
-        <p className="parrafo">Gracias por el tiempo que compartiste con nosotros. Cada clase a la que viniste y cada cosa que aprendiste es tuya y te acompaña adonde vayas.</p>
-        <p className="parrafo">Si más adelante decides regresar, encontrarás las puertas abiertas. Conservamos tu código, <b>{s.student_code}</b>, y tu historial, para que puedas solicitar tu reingreso y continuar tu camino.</p>
+        <p className="parrafo">{sinEmpezar ? "Gracias por confiar en nosotros y dar el primer paso. Nos habría encantado compartir las clases contigo." : "Gracias por el tiempo que compartiste con nosotros. Cada clase a la que viniste y cada cosa que aprendiste es tuya y te acompaña adonde vayas."}</p>
+        <p className="parrafo">Si más adelante decides {sinEmpezar ? "volver a intentarlo" : "regresar"}, encontrarás las puertas abiertas. Conservamos tu código, <b>{s.student_code}</b>, y tu historial, para que puedas {sinEmpezar ? "comenzar" : "solicitar tu reingreso y continuar tu camino"}.</p>
         <p className="parrafo">Te deseamos lo mejor a ti y a tu familia.</p></>)}
       <div className="firmas"><div>{s.by}<span>Administración</span></div><div>{firma.nombre}<span>{firma.que}</span></div></div>
       <p className="hoja-pie">Registrado el {diaDe(s.at)} por {s.by}. Esta constancia confirma el retiro; no es un recibo ni un estado de cuenta.</p>
