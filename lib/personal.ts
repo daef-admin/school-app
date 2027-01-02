@@ -21,7 +21,7 @@ export type Ficha = Persona & {
   access: Acceso; has_account: boolean; work_email: string | null; contract_type: string | null; started_on: string | null;
   ended_on: string | null; end_reason: string | null; notes: { note: string; by: string; at: string }[];
 };
-export type Solicitud = { id: string; name: string; position: string; school: string; stage: Etapa; created_at: string; reviewer: string | null; photo?: string | null };
+export type Solicitud = { id: string; name: string; position: string; school: string; stage: Etapa; created_at: string; reviewer: string | null; photo?: string | null; pending?: "new" | "interview" | "decision" | null };
 export type Evento = { kind: string; detail: string | null; by: string; at: string };
 export type DetalleSolicitud = Persona & {
   id: string; school_id: string; school: string; full_name: string; position: string; email: string | null; stage: Etapa;

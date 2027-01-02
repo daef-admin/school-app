@@ -439,3 +439,5 @@ h3.grupo { margin-top: 34px; }
 .grupo-boton b, .grupo-boton span { display: block; }
 .grupo-boton b { font-size: 18px; }
 .grupo-boton span { margin-top: 2px; font-size: 15px; color: #4a5371; }
+.pill.con-pendiente:hover, .submenu .pill.con-pendiente:hover, .pill.nav.con-pendiente:hover { background: #ffd23f; border-color: #e9b800; color: #0b1338; box-shadow: 0 0 0 5px rgba(255,210,63,.45); }
+.con-pendiente:hover .cuantos { background: #0b1338; color: #ffd23f; }
