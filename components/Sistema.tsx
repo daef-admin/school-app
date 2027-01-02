@@ -10,18 +10,20 @@ import Empleados from "@/components/Empleados";
 import Entrevistas from "@/components/Entrevistas";
 import Expedientes from "@/components/Expedientes";
 import Foto from "@/components/Foto";
+import Inicio, { type Grupo } from "@/components/Inicio";
 import MisEstudiantes from "@/components/MisEstudiantes";
 import Progreso from "@/components/Progreso";
 import { AvisoDorado } from "@/components/Piezas";
-import Reportes, { type Inicio } from "@/components/Reportes";
+import Reportes, { type Inicio as Desde } from "@/components/Reportes";
 import Solicitudes from "@/components/Solicitudes";
 import { explicar, misClases, type MisClases } from "@/lib/asistencia";
 import { olvidarFotos } from "@/lib/fotos";
 import { verAvisos, type Avisos } from "@/lib/personal";
 import { supabase } from "@/lib/supabase";
 
-// Las pantallas que ya existen tienen título; las demás salen en gris hasta que las construyamos.
+// Cada pantalla, con su título y de qué trata.
 const PANTALLAS: Record<string, { titulo: string; texto: string }> = {
+  Inicio: { titulo: "Liahona Academy", texto: "Todo lo que necesitas, en su lugar" },
   Asistencia: { titulo: "Toma de Asistencia", texto: "Registra quién asistió hoy a tu clase" },
   Reportes: { titulo: "Reportes", texto: "Consulta, imprime o guarda la asistencia" },
   Empleados: { titulo: "Gestión de Personal", texto: "Maestros y equipo administrativo" },
@@ -35,8 +37,16 @@ const PANTALLAS: Record<string, { titulo: string; texto: string }> = {
   Entrevistas: { titulo: "Entrevistas", texto: "Las personas que te refirieron" },
   Calendario: { titulo: "Calendario Escolar", texto: "Vacaciones y días feriados" },
 };
-const MENU_MAESTRO = ["Inicio", "Mis clases", "Asistencia", "Mis estudiantes", "Progreso curricular", "Reportes", "Calendario"];
-const MENU_ADMIN = ["Inicio", "Empleados", "Solicitudes", "Admisiones", "Expedientes", "Cobros", "Clases", "Asistencia", "Progreso curricular", "Reportes", "Calendario"];
+// El menú de la administración va por grupos: arriba los grupos y debajo lo que tiene cada uno.
+// Una pantalla nueva solo se añade a su grupo.
+const GRUPOS: Grupo[] = [
+  { nombre: "Estudiantes", texto: "Desde que solicitan hasta que terminan", pantallas: ["Expedientes", "Admisiones"] },
+  { nombre: "Pedagogía", texto: "Las clases y lo que pasa en ellas", pantallas: ["Clases", "Asistencia", "Progreso curricular", "Reportes"] },
+  { nombre: "Recursos Humanos", texto: "El equipo y quienes quieren entrar", pantallas: ["Empleados", "Solicitudes"] },
+  { nombre: "Administración", texto: "El dinero y el calendario", pantallas: ["Cobros", "Calendario"] },
+];
+// Un maestro tiene pocas pantallas: las ve todas en una sola barra.
+const DE_MAESTRO: Grupo = { nombre: "Mi trabajo", texto: "Lo que usas en tus clases", pantallas: ["Asistencia", "Progreso curricular", "Mis estudiantes", "Reportes", "Calendario"] };
 
 export default function Sistema() {
   const [datos, setDatos] = useState<MisClases | null>(null);
@@ -44,7 +54,7 @@ export default function Sistema() {
   const [entrevistador, setEntrevistador] = useState("");
   const [error, setError] = useState("");
   const [pantalla, setPantalla] = useState("Asistencia");
-  const [inicio, setInicio] = useState<Inicio | null>(null);
+  const [inicio, setInicio] = useState<Desde | null>(null);
   const [aCobrar, setACobrar] = useState<string | null>(null);
   const [sinGuardar, setSinGuardar] = useState(false);
 
@@ -52,7 +62,7 @@ export default function Sistema() {
     setError("");
     try {
       const [d, a] = await Promise.all([misClases(), verAvisos()]);
-      if (d.admin_schools.length) setPantalla("Empleados");
+      if (d.admin_schools.length) setPantalla("Inicio");
       else if (a.is_reviewer && !d.staff) setPantalla("Entrevistas");
       if (a.is_reviewer && !d.staff && supabase) {
         const { data } = await supabase.auth.getUser();
@@ -83,7 +93,15 @@ export default function Sistema() {
   const ir = (p: string) => { setSinGuardar(false); setInicio(null); setACobrar(null); setPantalla(p); };
   const persona = datos?.staff ?? (entrevistador ? { name: entrevistador, code: "DAEF" } : null);
   const esAdmin = !!datos?.admin_schools.length;
-  const menu = [...(esAdmin ? MENU_ADMIN : datos?.staff || !avisos?.is_reviewer ? MENU_MAESTRO : []), ...(avisos?.is_reviewer ? ["Entrevistas"] : [])];
+  const entrevistas = avisos?.is_reviewer ? ["Entrevistas"] : [];
+  const grupos: Grupo[] = esAdmin ? GRUPOS.map((g) => (g.nombre === "Recursos Humanos" ? { ...g, pantallas: [...g.pantallas, ...entrevistas] } : g))
+    : datos?.staff || !avisos?.is_reviewer ? [{ ...DE_MAESTRO, pantallas: [...DE_MAESTRO.pantallas, ...entrevistas] }] : [];
+  const grupo = grupos.find((g) => g.pantallas.includes(pantalla));
+  const cuantos: Record<string, number> = { Admisiones: avisos?.admissions_new ?? 0, Solicitudes: avisos?.applications_new ?? 0, Entrevistas: avisos?.reviews_pending ?? 0 };
+  const pasar = (p: string) => { if (p !== pantalla && puedeSalir()) { ir(p); window.scrollTo(0, 0); } };
+  const pastilla = (texto: string, activa: boolean, n: number, tocar: () => void) => (
+    <button key={texto} className={`pill${activa ? " nav" : ""}`} aria-current={activa ? "page" : undefined} onClick={tocar}>{texto}{n > 0 && <span className="cuantos"><span className="solo-lector">, </span>{n}<span className="solo-lector"> por atender</span></span>}</button>
+  );
   const admisiones = avisos?.admissions_new ?? 0;
   const pendientes = avisos?.reviews_pending ?? 0;
 
@@ -107,13 +125,12 @@ export default function Sistema() {
       </header>
 
       <nav className="menu" aria-label="Menú">
-        {menu.map((m) => (
-          <button key={m} className={`pill${m === pantalla ? " nav" : ""}`} aria-current={m === pantalla ? "page" : undefined}
-            disabled={!PANTALLAS[m]} title={PANTALLAS[m] ? undefined : "Próximamente"}
-            onClick={() => { if (m !== pantalla && puedeSalir()) ir(m); }}>{m}</button>
-        ))}
+        {grupos.length > 0 && pastilla("Inicio", pantalla === "Inicio", 0, () => pasar("Inicio"))}
+        {esAdmin ? grupos.map((g) => pastilla(g.nombre, g === grupo, g.pantallas.reduce((s, p) => s + (cuantos[p] ?? 0), 0), () => { if (g !== grupo) pasar(g.pantallas[0]); }))
+          : (grupos[0]?.pantallas ?? entrevistas).map((p) => pastilla(p, p === pantalla, cuantos[p] ?? 0, () => pasar(p)))}
         <button className="pill salir" onClick={() => { if (puedeSalir()) void supabase?.auth.signOut(); }}>Salir</button>
       </nav>
+      {esAdmin && grupo && <nav className="menu submenu" aria-label={grupo.nombre}>{grupo.pantallas.map((p) => pastilla(p, p === pantalla, cuantos[p] ?? 0, () => pasar(p)))}</nav>}
 
       <main className="wrap">
         {error && (
@@ -124,10 +141,11 @@ export default function Sistema() {
           </div>
         )}
         {!datos && !error && <p role="status" className="cargando">Cargando…</p>}
+        {datos && pantalla === "Inicio" && <Inicio nombre={persona?.name ?? ""} grupos={grupos} pantallas={PANTALLAS} avisos={avisos} ir={pasar} />}
         {datos && pantalla === "Asistencia" && <Asistencia datos={datos} sinGuardar={sinGuardar} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir}
           verReporte={(clase, fecha) => { setInicio({ clase, fecha }); setPantalla("Reportes"); }} />}
         {datos && pantalla === "Reportes" && <Reportes datos={datos} inicio={inicio} />}
-        {datos && pendientes > 0 && pantalla !== "Entrevistas" && (
+        {datos && pendientes > 0 && !["Entrevistas", "Inicio"].includes(pantalla) && (
           <AvisoDorado boton="Ver entrevistas" ir={() => { if (puedeSalir()) ir("Entrevistas"); }} largo={`Tienes ${pendientes} ${pendientes === 1 ? "entrevista pendiente" : "entrevistas pendientes"}`} corto={`Tienes ${pendientes} ${pendientes === 1 ? "entrevista" : "entrevistas"}`} />
         )}
         {datos && admisiones > 0 && ["Empleados", "Clases"].includes(pantalla) && (
