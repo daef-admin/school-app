@@ -363,3 +363,55 @@ h3.grupo { margin-top: 34px; }
 .dos-cifras .numero { margin: 8px 0; font-size: 40px; }
 .renglones i { display: block; height: 38px; border-bottom: 1px solid #aab3c8; }
 @media (max-width: 560px) { .dos-cifras { grid-template-columns: 1fr; } .numero { font-size: 38px; } }
+
+/* Progreso curricular */
+.barra-nivel { height: 14px; border-radius: 99px; background: #dfe5fb; overflow: hidden; }
+.barra-nivel div { height: 100%; border-radius: 99px; background: #0ead69; transition: width .4s; }
+.tres-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; font-size: 16px; color: #334155; }
+.numero small { font-size: 20px; font-weight: 600; }
+.sigue { margin-top: 16px; font-size: 17px; }
+.pie-ficha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.fases { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; margin-top: 18px; }
+.fase { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border: 1.5px solid #c3cddb; border-radius: 18px; background: #fff; color: #0b1338; font: inherit; text-align: left; cursor: pointer; }
+.fase:hover { border-color: #0ead69; background: #f3fcf7; }
+.fase:focus-visible, .leccion-fila:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.fase:disabled { cursor: default; }
+.fase.hecha { background: #e2f7ec; border-color: #0ead69; }
+.fase-num, .leccion-num { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #e9edf9; color: #001f7d; font-weight: 700; font-size: 16px; }
+.fase.hecha .fase-num, .leccion-num.hecha { background: #0b7a4b; color: #fff; }
+.leccion-num.va { background: #ffd23f; color: #0b1338; }
+.fase-texto b { display: block; font-size: 16px; line-height: 1.25; }
+.fase-texto small { font-size: 14px; color: #4a5371; }
+.fase.hecha small { color: #14532d; }
+.abajo-alinea { align-self: flex-end; }
+.modulo-nombre { margin-top: 16px; font-size: 17px; color: #334155; }
+.leccion { border-bottom: 1px solid #e3e8ef; }
+.leccion:last-child { border-bottom: 0; }
+.leccion-fila { display: flex; align-items: center; gap: 16px; width: 100%; padding: 14px 4px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.leccion-fila:hover { background: #f5f7fd; }
+.leccion-fila .nombre, .leccion-fila .codigo { display: block; }
+.leccion-dentro { padding: 0 4px 22px; }
+.puntos { flex: none; display: flex; gap: 5px; }
+.puntos i { width: 10px; height: 10px; border-radius: 50%; background: #d5dcea; }
+.puntos i.hecha { background: #0ead69; }
+.hoja-modulo table { margin-top: 8px; font-size: 14px; }
+.hoja-modulo td { padding: 4px 8px 4px 0; }
+.hoja-modulo td:nth-child(n+3), .hoja-modulo th:nth-child(n+3) { white-space: nowrap; }
+@media (max-width: 560px) { .puntos { display: none; } .tres-cifras { font-size: 14px; gap: 10px; } .tres-cifras .numero { font-size: 30px; } .numero small { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .barra-nivel div { transition: none; } }
+.titulo-tracker { font-size: 34px; line-height: 1.1; }
+.trackers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; margin-top: 4px; }
+.tracker { display: flex; align-items: center; gap: 24px; min-height: 168px; padding: 24px 28px; border: 2px solid transparent; border-radius: 24px; background: #fff; color: #0b1338; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.tracker:hover { border-color: #1a38d6; box-shadow: 0 8px 24px rgba(0,31,125,.12); }
+.tracker:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+.tracker-nivel { flex: none; display: grid; place-items: center; width: 104px; height: 104px; border-radius: 28px; background: linear-gradient(140deg, #1a38d6, #001f7d); color: #fff; font-size: 42px; font-weight: 700; }
+.tracker-nombre, .tracker-texto, .tracker-clases { display: block; }
+.tracker-nombre { font-size: 30px; font-weight: 700; line-height: 1.1; }
+.tracker-texto { margin-top: 4px; font-size: 16px; color: #4a5371; }
+.tracker-clases { margin-top: 10px; font-size: 17px; font-weight: 600; color: #001f7d; }
+.la-clase { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px 24px; margin: 16px 0 20px; }
+.la-clase dt { font-size: 15px; color: #4a5371; }
+.la-clase dd { margin: 2px 0 0; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.quien-ensena { display: flex; align-items: center; gap: 12px; }
+@media (max-width: 560px) { .tracker { min-height: 120px; padding: 18px; gap: 16px; } .tracker-nivel { width: 76px; height: 76px; border-radius: 20px; font-size: 30px; } .tracker-nombre { font-size: 24px; } .titulo-tracker { font-size: 28px; } }
+.quien-hoja + .ficha { margin-top: 20px; }

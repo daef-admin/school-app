@@ -137,6 +137,8 @@ const FRASES: Record<string, string> = {
   EVIDENCE_UPLOAD: "No se pudo subir la evidencia. Revisa tu conexión y presiona Guardar otra vez.",
   EXPLAIN_OTHER: "Escogiste Otros: explica la razón en las observaciones.",
   BAD_EXIT_DATE: "La fecha de salida debe ser de los últimos 90 días.",
+  BAD_LESSON: "Esa lección no es de esta clase. Vuelve a abrirla.",
+  BAD_LESSON_DATE: "La fecha de la lección no puede ser futura.",
   BAD_PAUSE_DATE: "La suspensión no puede terminar antes de hoy.",
   PAUSE_TOO_EARLY: "Solo se puede suspender cuando debe tres meses completos.",
   ALREADY_PAUSED: "Ya está suspendido.",
