@@ -68,7 +68,7 @@ export function HojaReunion({ x, volver }: { x: Expediente; volver: () => void }
     <Papel titulo="Hoja para Reunión" debajo={`${x.school} · ${fechaLarga(x.today)}`} archivo={`Reunión ${x.code} ${x.name}`} volver={volver}>
       <div className="quien-hoja"><Foto nombre={x.name} foto={x.photo} /><div><div className="nombre-hoja">{x.name}</div><div>{[x.code, x.age !== null && `${x.age} años`].filter(Boolean).join(", ")}{suya && `. Responsable: ${[suya.name, suya.relationship?.toLowerCase()].filter(Boolean).join(", ")}`}</div></div></div>
       <div className="dos-cifras">
-        <div><b>Asistencia</b><div className="numero">{p === null ? "Sin datos" : `${p}%`}</div>{p !== null && <span>Vino a {vino(x.attendance)} de {x.attendance.total} clases.{x.attendance.unexcused > 0 && ` Faltó ${x.attendance.unexcused} ${x.attendance.unexcused === 1 ? "vez" : "veces"} sin excusa.`}</span>}</div>
+        <div><b>Asistencia</b><div className="numero">{p === null ? "Sin datos" : `${p}%`}</div>{p !== null && <span>Vino a {vino(x.attendance)} de {x.attendance.total} {x.attendance.total === 1 ? "clase" : "clases"}.{x.attendance.unexcused > 0 && ` Faltó ${x.attendance.unexcused} ${x.attendance.unexcused === 1 ? "vez" : "veces"} sin excusa.`}</span>}</div>
         <div><b>Pagos</b><div className="numero">{debe > 0 ? pesos(debe) : "Al día"}</div><span>{debe > 0 ? (x.money.months_behind > 0 ? `Pendiente, con ${x.money.months_behind} ${x.money.months_behind === 1 ? "mes atrasado" : "meses atrasados"}.` : `Pendiente de ${nombreMes(`${x.today.slice(0, 7)}-01`)}.`) : "No tiene pagos pendientes."}</span></div>
       </div>
       {x.classes.length > 0 && <table><thead><tr><th scope="col">Clase</th><th scope="col">Maestro</th><th scope="col">Horario</th></tr></thead>

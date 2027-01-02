@@ -18,7 +18,7 @@ export type Recibo = {
 };
 export type Cuenta = {
   id: string; school_id: string; school: string; code: string; name: string; photo: string | null; active: boolean; today: string; phone: string | null;
-  guardian: { name: string; phone: string | null; relationship: string | null } | null; classes: string[]; since: string | null; left: { month: string; reason: string | null } | null;
+  guardian: { name: string; phone: string | null; relationship: string | null } | null; classes: string[]; since: string | null; suspended_on?: string | null; left: { month: string; reason: string | null } | null;
   charges: Cargo[]; waived: { month: string | null; amount: number; reason: string; by: string; on: string }[]; payments: Recibo[];
 };
 export type Caja = {

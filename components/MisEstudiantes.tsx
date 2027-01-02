@@ -30,7 +30,7 @@ export default function MisEstudiantes({ setSinGuardar, puedeSalir }: { setSinGu
       {mensaje && <p role="status" className="ya-guardada">{mensaje}</p>}
       {t.paused && <p className="alerta">Sus clases están en pausa. Pídele que pase por la administración.</p>}
       <section className="tarjeta"><div className="cabeza"><Foto nombre={t.name} foto={t.photo} clase="foto grande" />
-        <div className="cabeza-texto"><h2>{t.name}</h2><p>{[t.age !== null && `${t.age} años`, t.classes.map(materia).join(" y ")].filter(Boolean).join(" · ")}</p><p className="codigo">{[t.code, t.classes[0]?.room, t.classes[0] && horario(t.classes[0]), t.classes[0]?.since && `En tu clase desde el ${fechaLarga(t.classes[0].since)}`].filter(Boolean).join(" · ")}</p></div>
+        <div className="cabeza-texto"><h2>{t.name}</h2><p>{[t.age !== null && `${t.age} años`, t.classes.map(materia).join(" y ")].filter(Boolean).join(" · ")}</p><p className="codigo">{[t.code, t.classes[0]?.room, t.classes[0] && horario(t.classes[0]), t.classes[0]?.since && `${t.classes[0].since > new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10) ? "Empieza en tu clase el" : "En tu clase desde el"} ${fechaLarga(t.classes[0].since)}`].filter(Boolean).join(" · ")}</p></div>
         {t.no_images && <span className="estado debe">No autoriza fotos</span>}</div></section>
       <div className="fichas">
         <section className="tarjeta"><h3>Asistencia en tu clase</h3><BarraAsistencia a={t.attendance} /></section>

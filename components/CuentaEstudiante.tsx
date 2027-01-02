@@ -117,6 +117,7 @@ export default function CuentaEstudiante({ inicial, tarifa, volver, cambio }: { 
     <>
       <button className="pill" onClick={volver}>Volver a Cobros</button>
       {mensaje && <p role="status" className="ya-guardada">{mensaje}</p>}
+      {c.suspended_on && <p className="alerta">Suspendido por retraso en pago desde el {fechaLarga(c.suspended_on)}. Mientras dure no se le suman meses, y al saldar los meses atrasados vuelve a clases.</p>}
       <section className="tarjeta">
         <div className="cabeza">
           <Foto nombre={c.name} foto={c.photo} clase={`foto grande${c.active ? "" : " fuera"}`} />
