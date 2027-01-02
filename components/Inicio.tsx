@@ -12,12 +12,14 @@ export default function Inicio({ nombre, grupos, pantallas, avisos, ir }: { nomb
   const espera = ([
     [avisos?.admissions_new ?? 0, "solicitud de admisión nueva", "solicitudes de admisión nuevas", "Admisiones"],
     [avisos?.applications_new ?? 0, "solicitud de empleo nueva", "solicitudes de empleo nuevas", "Solicitudes"],
+    [avisos?.interviews_to_schedule ?? 0, "entrevista por coordinar", "entrevistas por coordinar", "Solicitudes"],
+    [avisos?.opinions_ready ?? 0, "opinión lista: falta tu decisión", "opiniones listas: falta tu decisión", "Solicitudes"],
     [avisos?.reviews_pending ?? 0, "entrevista pendiente", "entrevistas pendientes", "Entrevistas"],
   ] as [number, string, string, string][]).filter(([n, , , p]) => n > 0 && hay.has(p));
   return (
     <>
       <h2 className="saludo">{saludo}{nombre ? `, ${nombre.split(" ")[0]}` : ""}</h2>
-      {espera.length > 0 && <div className="esperan">{espera.map(([n, una, varias, p]) => <button key={p} type="button" className="espera" onClick={() => ir(p)}>{n} {n === 1 ? una : varias}</button>)}</div>}
+      {espera.length > 0 && <div className="esperan">{espera.map(([n, una, varias, p]) => <button key={una} type="button" className="espera" onClick={() => ir(p)}>{n} {n === 1 ? una : varias}</button>)}</div>}
       <div className="grupos">
         {grupos.map((g) => (
           <section key={g.nombre} className="tarjeta"><h3>{g.nombre}</h3><p className="detalle">{g.texto}</p>
