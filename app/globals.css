@@ -450,13 +450,24 @@ h3.grupo { margin-top: 34px; }
 .grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 20px; margin-top: 20px; }
 .grupos .tarjeta { margin-top: 0; }
 .grupos h3 { font-size: 24px; color: #001f7d; }
-.grupo-lista { display: grid; gap: 10px; margin-top: 18px; }
-.grupo-boton { display: block; width: 100%; padding: 12px 28px; border: 1.5px solid #c3cddb; border-radius: 999px; background: #fff; color: #0b1338; font: inherit; text-align: left; cursor: pointer; transition: background .15s, border-color .15s, box-shadow .15s; }
+/* La foto llena el lado izquierdo de la tarjeta; en el celular sube y se recorta en una franja, con la cara adentro. */
+.grupos .con-foto { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 352px; padding: 0; overflow: hidden; }
+@media (min-width: 861px) { .grupos .con-foto:only-child { grid-template-columns: 320px minmax(0, 1fr); } .con-foto:only-child .grupo-lista { max-width: 460px; } }
+.grupo-foto { display: block; width: 100%; height: 0; min-height: 100%; object-fit: cover; }
+.grupo-texto { padding: 24px 22px; }
+.grupo-lista { display: grid; gap: 8px; margin-top: 14px; }
+.grupo-boton { display: block; width: 100%; padding: 7px 22px; border: 1.5px solid #c3cddb; border-radius: 999px; background: #fff; color: #0b1338; font: inherit; line-height: 1.25; text-align: left; cursor: pointer; transition: background .15s, border-color .15s, box-shadow .15s; }
 .grupo-boton:hover { border-color: #16a34a; background: #dcfce7; color: #14532d; box-shadow: 0 0 0 4px rgba(22,163,74,.16); }
 .grupo-boton:hover span { color: #14532d; }
 .grupo-boton:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .grupo-boton b, .grupo-boton span { display: block; }
-.grupo-boton b { font-size: 18px; }
-.grupo-boton span { margin-top: 2px; font-size: 15px; color: #4a5371; }
+.grupo-boton b { font-size: 17px; }
+.grupo-boton span { font-size: 14px; color: #4a5371; }
+@media (max-width: 560px) {
+  .grupos .con-foto { grid-template-columns: 1fr; min-height: 0; }
+  .grupo-foto { height: 180px; min-height: 0; }
+  .grupo-foto.estudiantes { object-position: 50% 22%; } .grupo-foto.pedagogia { object-position: 50% 18%; }
+  .grupo-foto.recursos-humanos { object-position: 50% 42%; } .grupo-foto.administracion { object-position: 50% 47%; }
+}
 .pill.con-pendiente:hover, .submenu .pill.con-pendiente:hover, .pill.nav.con-pendiente:hover { background: #ffd23f; border-color: #e9b800; color: #0b1338; box-shadow: 0 0 0 5px rgba(255,210,63,.45); }
 .con-pendiente:hover .cuantos { background: #0b1338; color: #ffd23f; }

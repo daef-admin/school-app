@@ -2,10 +2,18 @@
 
 import type { Avisos } from "@/lib/personal";
 
-export type Grupo = { nombre: string; texto: string; pantallas: string[] };
+export type Grupo = { nombre: string; texto: string; foto: string; pantallas: string[] };
+
+// Lo que dice cada pastilla, en pocas palabras para que quepa al lado de la foto.
+const CORTO: Record<string, string> = {
+  Expedientes: "Todo sobre cada estudiante", Admisiones: "Revisa, recibe e inscribe",
+  Clases: "Salones y maestros", Asistencia: "Quién vino hoy", "Progreso curricular": "Lecciones y evaluaciones", Reportes: "Consulta e imprime", "Mis estudiantes": "Cómo va cada uno",
+  Empleados: "Maestros y personal", Solicitudes: "Entrevista y decide", Entrevistas: "Las que te refirieron",
+  Cobros: "Pagos, recibos y caja", Calendario: "Vacaciones y feriados",
+};
 
 // La entrada: los grupos del menú con todo lo que tienen adentro, y lo que está esperando.
-export default function Inicio({ nombre, grupos, pantallas, avisos, ir, atender }: { nombre: string; grupos: Grupo[]; pantallas: Record<string, { texto: string }>; avisos: Avisos | null; ir: (p: string) => void; atender: (p: string, que: string) => void }) {
+export default function Inicio({ nombre, grupos, avisos, ir, atender }: { nombre: string; grupos: Grupo[]; avisos: Avisos | null; ir: (p: string) => void; atender: (p: string, que: string) => void }) {
   const hora = Number(new Date().toLocaleString("en-US", { timeZone: "America/Santo_Domingo", hour: "numeric", hourCycle: "h23" }));
   const saludo = hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches";
   const hay = new Set(grupos.flatMap((g) => g.pantallas));
@@ -22,8 +30,8 @@ export default function Inicio({ nombre, grupos, pantallas, avisos, ir, atender 
       {espera.length > 0 && <div className="esperan">{espera.map(([n, una, varias, p, que]) => <button key={una} type="button" className="espera" onClick={() => atender(p, que)}>{n} {n === 1 ? una : varias}</button>)}</div>}
       <div className="grupos">
         {grupos.map((g) => (
-          <section key={g.nombre} className="tarjeta"><h3>{g.nombre}</h3><p className="detalle">{g.texto}</p>
-            <div className="grupo-lista">{g.pantallas.map((p) => <button key={p} type="button" className="grupo-boton" onClick={() => ir(p)}><b>{p}</b><span>{pantallas[p].texto}</span></button>)}</div></section>
+          <section key={g.nombre} className="tarjeta con-foto"><img className={`grupo-foto ${g.foto}`} src={`/inicio/${g.foto}.jpg`} alt="" /><div className="grupo-texto"><h3>{g.nombre}</h3><p className="detalle">{g.texto}</p>
+            <div className="grupo-lista">{g.pantallas.map((p) => <button key={p} type="button" className="grupo-boton" onClick={() => ir(p)}><b>{p}</b><span>{CORTO[p]}</span></button>)}</div></div></section>
         ))}
       </div>
     </>
