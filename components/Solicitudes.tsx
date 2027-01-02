@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Foto from "@/components/Foto";
 import Guardando from "@/components/Guardando";
 import {
-  ACCESOS, AvisoDorado, Campos, CONTRATOS, Datos, datosDe, ESTUDIOS, Evidencias, Experiencia, Lineas, NoCargo, opciones, PERSONALES, Pestanas, SI_NO, Texto, useEnvio,
+  ACCESOS, Campos, CONTRATOS, Datos, datosDe, ESTUDIOS, Evidencias, Experiencia, Lineas, NoCargo, opciones, PERSONALES, Pestanas, SI_NO, Texto, useEnvio,
 } from "@/components/Piezas";
 import { explicar, type MisClases } from "@/lib/asistencia";
 import { copiarFoto } from "@/lib/fotos";
@@ -13,6 +13,8 @@ import {
   type DetalleSolicitud, type Entrevistador, type Etapa, type Evento, type Formulario, type Solicitud, type Valores,
 } from "@/lib/personal";
 
+// Lo que le toca hacer a la administración, dicho con todas sus letras.
+const FALTA: Record<string, string> = { new: "Falta revisarla", interview: "Falta ponerle fecha a la entrevista", decision: "Falta tu decisión" };
 const GRUPOS: { valor: string; texto: string; etapas: Etapa[] }[] = [
   { valor: "nuevas", texto: "Nuevas", etapas: ["new"] },
   { valor: "proceso", texto: "En proceso", etapas: ["interview", "review", "decision", "hiring"] },
@@ -43,14 +45,14 @@ const CARTAS: Record<Respuesta, (n: string) => string> = {
 const LISTO: Record<string, string> = { start: "Solicitud en proceso. Ahora llama a la persona y ponle fecha a la primera entrevista.", schedule: "Cita guardada.", refer: "Referida. Tiene un aviso en su cuenta.",
   reassign: "Se la pasaste a otra persona del equipo.", accept: "Respuesta registrada.", wait: "Respuesta registrada.", decline: "Respuesta registrada.", resume: "La solicitud está abierta otra vez." };
 
-type Props = { datos: MisClases; cambio: () => void; irEmpleados: () => void; setSinGuardar: (v: boolean) => void; puedeSalir: () => boolean };
+type Props = { datos: MisClases; cambio: () => void; irEmpleados: () => void; atender?: string; setSinGuardar: (v: boolean) => void; puedeSalir: () => boolean };
 
-export default function Solicitudes({ datos, cambio, irEmpleados, setSinGuardar, puedeSalir }: Props) {
+export default function Solicitudes({ datos, cambio, irEmpleados, atender, setSinGuardar, puedeSalir }: Props) {
   const [lista, setLista] = useState<Solicitud[] | null>(null);
   const [equipo, setEquipo] = useState<Entrevistador[]>([]);
   const [formularios, setFormularios] = useState<Formulario[]>([]);
   const [errorCarga, setErrorCarga] = useState("");
-  const [grupo, setGrupo] = useState("nuevas");
+  const [grupo, setGrupo] = useState("atender");
   const [sol, setSol] = useState<DetalleSolicitud | null>(null);
   const [parte, setParte] = useState("datos");
   const [respuesta, setRespuesta] = useState<Respuesta | null>(null);
@@ -77,6 +79,15 @@ export default function Solicitudes({ datos, cambio, irEmpleados, setSinGuardar,
       job: s.position, school_id: s.school_id, contract_type: "Indefinido", started_on: datos.today, teaches: "si", access: "none", work_email: "", ...conservar });
   }
   const abrir = (id: string) => void enviar(async () => { setMensaje(""); mostrar(await verSolicitud(id)); setParte("datos"); });
+  // Quien llega por un aviso va directo a la solicitud. Si hay varias, a la lista de lo que falta.
+  const llego = useRef(false);
+  useEffect(() => {
+    if (!lista || llego.current) return;
+    llego.current = true;
+    const suyas = lista.filter((s) => (atender === "todo" ? s.pending : atender && s.pending === atender));
+    if (suyas.length === 1) abrir(suyas[0].id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lista]);
   const poner = (clave: string, valor: string) => { setV((x) => ({ ...x, [clave]: valor })); setError(""); setRepetido(""); setSinGuardar(true); };
   const despues = async (id: string, texto: string, conservar?: Valores) => { mostrar(await verSolicitud(id), conservar); setMensaje(texto); await cargar(); cambio(); };
   const mover = (paso: string, extra: Valores = {}) => void enviar(async () => {
@@ -206,15 +217,14 @@ export default function Solicitudes({ datos, cambio, irEmpleados, setSinGuardar,
     );
   }
 
-  const opinion = (lista ?? []).filter((s) => s.stage === "decision");
-  const visibles = (lista ?? []).filter((s) => GRUPOS.find((g) => g.valor === grupo)!.etapas.includes(s.stage));
+  const porAtender = (lista ?? []).filter((s) => s.pending).sort((a, b) => Number(b.pending === atender) - Number(a.pending === atender));
+  const visibles = grupo === "atender" ? porAtender : (lista ?? []).filter((s) => GRUPOS.find((g) => g.valor === grupo)!.etapas.includes(s.stage));
   return (
     <>
-      {opinion.length > 0 && <AvisoDorado boton="Ver la opinión" ir={() => abrir(opinion[0].id)} largo={`Tienes ${opinion.length} ${opinion.length === 1 ? "opinión" : "opiniones"} de DAEF`} corto={`Tienes ${opinion.length} ${opinion.length === 1 ? "opinión" : "opiniones"} de DAEF`} />}
-      <Pestanas nombre="Mostrar" actual={grupo} elegir={setGrupo} lista={GRUPOS.map((g) => {
+      <Pestanas nombre="Mostrar" actual={grupo} elegir={setGrupo} avisa={porAtender.length ? "atender" : undefined} lista={[{ valor: "atender", texto: `Por atender${porAtender.length ? ` · ${porAtender.length}` : ""}` }, ...GRUPOS.map((g) => {
         const c = (lista ?? []).filter((s) => g.etapas.includes(s.stage)).length;
         return { valor: g.valor, texto: g.texto + (c ? ` · ${c}` : "") };
-      })} />
+      })]} />
       {mensaje && <p role="status" className="ya-guardada">{mensaje}</p>}
       {error && <p role="alert" className="alerta">{error}</p>}
       {errorCarga && <NoCargo error={errorCarga} repetir={() => void cargar()} />}
@@ -224,11 +234,11 @@ export default function Solicitudes({ datos, cambio, irEmpleados, setSinGuardar,
           {visibles.map((s) => (
             <div key={s.id} className="row">
               <div className="persona"><Foto nombre={s.name} foto={s.photo} /><div><div className="nombre">{s.name}</div><div className="codigo">Recibida el {diaDe(s.created_at)}</div></div></div>
-              <div className="periodo"><div className="cargo">{s.position}</div><div className="codigo">{s.school} · {s.stage === "review" && s.reviewer ? `Espera la opinión de ${s.reviewer}` : NOMBRES[s.stage]}</div></div>
+              <div className="periodo"><div className="cargo">{s.position}</div><div className="codigo">{s.school} · {s.stage === "review" && s.reviewer ? `Espera la opinión de ${s.reviewer}` : NOMBRES[s.stage]}</div>{s.pending && <b className="sin-fotos">{FALTA[s.pending]}</b>}</div>
               <button className="pill ver" aria-label={`Ver solicitud de ${s.name}`} onClick={() => abrir(s.id)}>Ver solicitud</button>
             </div>
           ))}
-          {!visibles.length && <p className="vacio centro">No hay solicitudes aquí.</p>}
+          {!visibles.length && <p className="vacio centro">{grupo === "atender" ? "No tienes nada pendiente aquí." : "No hay solicitudes aquí."}</p>}
         </section>
       )}
       {lista && formularios.map((f) => (

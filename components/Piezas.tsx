@@ -108,10 +108,10 @@ export function Evidencias({ documentos, marcar }: { documentos: Documento[]; ma
   );
 }
 
-export function Pestanas({ lista, actual, elegir, nombre }: { lista: Opcion[]; actual: string; elegir: (v: string) => void; nombre: string }) {
+export function Pestanas({ lista, actual, elegir, nombre, avisa }: { lista: Opcion[]; actual: string; elegir: (v: string) => void; nombre: string; avisa?: string }) {
   return (
     <div className="fila-pills" role="group" aria-label={nombre}>
-      {lista.map((p) => <button key={p.valor} type="button" className={`pill${p.valor === actual ? " nav" : ""}`} aria-pressed={p.valor === actual} onClick={() => elegir(p.valor)}>{p.texto}</button>)}
+      {lista.map((p) => <button key={p.valor} type="button" className={`pill${p.valor === actual ? " nav" : ""}${p.valor === avisa ? " con-pendiente" : ""}`} aria-pressed={p.valor === actual} onClick={() => elegir(p.valor)}>{p.texto}</button>)}
     </div>
   );
 }

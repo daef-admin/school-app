@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import CambiarFoto from "@/components/CambiarFoto";
 import CamposAdmision from "@/components/CamposAdmision";
 import Foto, { BotonFoto } from "@/components/Foto";
@@ -22,8 +22,8 @@ const EVENTOS: Record<string, string> = { received: "Solicitud recibida", invite
 const historia = (e: Evento) => ({ a: [EVENTOS[e.kind] ?? e.kind, e.detail && e.kind === "invited" ? diaYHora(cuando(e.detail.slice(0, 10), e.detail.slice(11, 16))) : e.detail].filter(Boolean).join(": "), b: `${e.by}, ${diaYHora(e.at)}` });
 const siNo = (x: boolean | null) => (x ? "Sí" : "No");
 
-type Props = { cambio: () => void; irClases: () => void; irCobros: (id: string) => void; setSinGuardar: (v: boolean) => void; puedeSalir: () => boolean };
-export default function Admisiones({ cambio, irClases, irCobros, setSinGuardar, puedeSalir }: Props) {
+type Props = { atender?: string; cambio: () => void; irClases: () => void; irCobros: (id: string) => void; setSinGuardar: (v: boolean) => void; puedeSalir: () => boolean };
+export default function Admisiones({ atender, cambio, irClases, irCobros, setSinGuardar, puedeSalir }: Props) {
   const [lista, setLista] = useState<Admision[] | null>(null);
   const [formularios, setFormularios] = useState<Formulario[]>([]);
   const [errorCarga, setErrorCarga] = useState("");
@@ -51,6 +51,15 @@ export default function Admisiones({ cambio, irClases, irCobros, setSinGuardar, 
     setV({ buscar: "", fecha: cita.fecha, hora: cita.hora, result: d.test_result ?? "", note: "", method: "WhatsApp", reason: "" });
   }
   const abrir = (id: string) => void enviar(async () => { setMensaje(""); mostrar(await verAdmision(id)); setParte("estudiante"); });
+  // Quien llega por un aviso va directo a la solicitud nueva. Si hay varias, a la lista.
+  const llego = useRef(false);
+  useEffect(() => {
+    if (!lista || llego.current) return;
+    llego.current = true;
+    const nuevas = lista.filter((x) => x.stage === "new");
+    if (atender && nuevas.length === 1) abrir(nuevas[0].id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lista]);
   const poner = (k: string, x: string) => { setV((y) => ({ ...y, [k]: x })); setError(""); };
   const despues = async (id: string, texto: string) => { mostrar(await verAdmision(id)); setMensaje(texto); await cargar(); cambio(); };
   const mover = (paso: string, datos: Record<string, string>, texto: string) => void enviar(async () => { if (!a) return; setMensaje(""); await moverAdmision(a.id, paso, datos); await despues(a.id, texto); });
@@ -158,7 +167,7 @@ export default function Admisiones({ cambio, irClases, irCobros, setSinGuardar, 
   const visibles = (lista ?? []).filter((x) => x.stage === grupo);
   return (
     <>
-      <Pestanas nombre="Mostrar" actual={grupo} elegir={(x) => setGrupo(x as EtapaAdmision)} lista={GRUPOS.map((g) => { const c = (lista ?? []).filter((x) => x.stage === g.valor).length; return { valor: g.valor, texto: g.texto + (c ? ` · ${c}` : "") }; })} />
+      <Pestanas nombre="Mostrar" actual={grupo} avisa={lista?.some((x) => x.stage === "new") ? "new" : undefined} elegir={(x) => setGrupo(x as EtapaAdmision)} lista={GRUPOS.map((g) => { const c = (lista ?? []).filter((x) => x.stage === g.valor).length; return { valor: g.valor, texto: g.texto + (c ? ` · ${c}` : "") }; })} />
       {mensaje && <p role="status" className="ya-guardada">{mensaje}</p>}
       {error && <p role="alert" className="alerta">{error}</p>}
       {errorCarga && <NoCargo error={errorCarga} repetir={() => void cargar()} />}

@@ -56,6 +56,7 @@ export default function Sistema() {
   const [pantalla, setPantalla] = useState("Asistencia");
   const [inicio, setInicio] = useState<Desde | null>(null);
   const [aCobrar, setACobrar] = useState<string | null>(null);
+  const [aviso, setAviso] = useState({ que: "", vez: 0 });   // por cuál aviso llegó; "vez" vuelve a abrir la pantalla aunque ya esté en ella
   const [sinGuardar, setSinGuardar] = useState(false);
 
   const cargar = useCallback(async () => {
@@ -90,7 +91,7 @@ export default function Sistema() {
   const refrescarAvisos = useCallback(() => { verAvisos().then(setAvisos).catch(() => undefined); }, []);
   // Al cambiar una clase, Asistencia y Reportes reciben la lista nueva; al cambiar una foto, el encabezado.
   const refrescarClases = useCallback(() => { misClases().then(setDatos).catch(() => undefined); }, []);
-  const ir = (p: string) => { setSinGuardar(false); setInicio(null); setACobrar(null); setPantalla(p); };
+  const ir = (p: string) => { setSinGuardar(false); setInicio(null); setACobrar(null); setAviso((x) => ({ ...x, que: "" })); setPantalla(p); };
   const persona = datos?.staff ?? (entrevistador ? { name: entrevistador, code: "DAEF" } : null);
   const esAdmin = !!datos?.admin_schools.length;
   const entrevistas = avisos?.is_reviewer ? ["Entrevistas"] : [];
@@ -99,8 +100,11 @@ export default function Sistema() {
   const grupo = grupos.find((g) => g.pantallas.includes(pantalla));
   const cuantos: Record<string, number> = { Admisiones: avisos?.admissions_new ?? 0, Solicitudes: (avisos?.applications_new ?? 0) + (avisos?.interviews_to_schedule ?? 0) + (avisos?.opinions_ready ?? 0), Entrevistas: avisos?.reviews_pending ?? 0 };
   const pasar = (p: string) => { if (p !== pantalla && puedeSalir()) { ir(p); window.scrollTo(0, 0); } };
-  const pastilla = (texto: string, activa: boolean, n: number, tocar: () => void) => (
-    <button key={texto} className={`pill${activa ? " nav" : ""}`} aria-current={activa ? "page" : undefined} onClick={tocar}>{texto}{n > 0 && <span className="cuantos"><span className="solo-lector">, </span>{n}<span className="solo-lector"> por atender</span></span>}</button>
+  // Un aviso amarillo lleva a lo que está pendiente, no solo a la pantalla.
+  const atender = (p: string, que = "todo") => { if (puedeSalir()) { ir(p); setAviso((x) => ({ que, vez: x.vez + 1 })); window.scrollTo(0, 0); } };
+  const tocar = (p: string) => (cuantos[p] ? atender(p) : pasar(p));
+  const pastilla = (texto: string, activa: boolean, n: number, alTocar: () => void) => (
+    <button key={texto} className={`pill${activa ? " nav" : ""}${n > 0 ? " con-pendiente" : ""}`} aria-current={activa ? "page" : undefined} onClick={alTocar}>{texto}{n > 0 && <span className="cuantos"><span className="solo-lector">, </span>{n}<span className="solo-lector"> por atender</span></span>}</button>
   );
   const admisiones = avisos?.admissions_new ?? 0;
   const pendientes = avisos?.reviews_pending ?? 0;
@@ -126,11 +130,11 @@ export default function Sistema() {
 
       <nav className="menu" aria-label="Menú">
         {grupos.length > 0 && pastilla("Inicio", pantalla === "Inicio", 0, () => pasar("Inicio"))}
-        {esAdmin ? grupos.map((g) => pastilla(g.nombre, g === grupo, g.pantallas.reduce((s, p) => s + (cuantos[p] ?? 0), 0), () => { if (g !== grupo) pasar(g.pantallas[0]); }))
-          : (grupos[0]?.pantallas ?? entrevistas).map((p) => pastilla(p, p === pantalla, cuantos[p] ?? 0, () => pasar(p)))}
+        {esAdmin ? grupos.map((g) => pastilla(g.nombre, g === grupo, g.pantallas.reduce((s, p) => s + (cuantos[p] ?? 0), 0), () => { const con = g.pantallas.find((p) => cuantos[p]); if (con) atender(con); else if (g !== grupo) pasar(g.pantallas[0]); }))
+          : (grupos[0]?.pantallas ?? entrevistas).map((p) => pastilla(p, p === pantalla, cuantos[p] ?? 0, () => tocar(p)))}
         <button className="pill salir" onClick={() => { if (puedeSalir()) void supabase?.auth.signOut(); }}>Salir</button>
       </nav>
-      {esAdmin && grupo && <nav className="menu submenu" aria-label={grupo.nombre}>{grupo.pantallas.map((p) => pastilla(p, p === pantalla, cuantos[p] ?? 0, () => pasar(p)))}</nav>}
+      {esAdmin && grupo && <nav className="menu submenu" aria-label={grupo.nombre}>{grupo.pantallas.map((p) => pastilla(p, p === pantalla, cuantos[p] ?? 0, () => tocar(p)))}</nav>}
 
       <main className="wrap">
         {error && (
@@ -141,25 +145,25 @@ export default function Sistema() {
           </div>
         )}
         {!datos && !error && <p role="status" className="cargando">Cargando…</p>}
-        {datos && pantalla === "Inicio" && <Inicio nombre={persona?.name ?? ""} grupos={grupos} pantallas={PANTALLAS} avisos={avisos} ir={pasar} />}
+        {datos && pantalla === "Inicio" && <Inicio nombre={persona?.name ?? ""} grupos={grupos} pantallas={PANTALLAS} avisos={avisos} ir={pasar} atender={atender} />}
         {datos && pantalla === "Asistencia" && <Asistencia datos={datos} sinGuardar={sinGuardar} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir}
           verReporte={(clase, fecha) => { setInicio({ clase, fecha }); setPantalla("Reportes"); }} />}
         {datos && pantalla === "Reportes" && <Reportes datos={datos} inicio={inicio} />}
         {datos && pendientes > 0 && !["Entrevistas", "Inicio"].includes(pantalla) && (
-          <AvisoDorado boton="Ver entrevistas" ir={() => { if (puedeSalir()) ir("Entrevistas"); }} largo={`Tienes ${pendientes} ${pendientes === 1 ? "entrevista pendiente" : "entrevistas pendientes"}`} corto={`Tienes ${pendientes} ${pendientes === 1 ? "entrevista" : "entrevistas"}`} />
+          <AvisoDorado boton="Ver entrevistas" ir={() => atender("Entrevistas")} largo={`Tienes ${pendientes} ${pendientes === 1 ? "entrevista pendiente" : "entrevistas pendientes"}`} corto={`Tienes ${pendientes} ${pendientes === 1 ? "entrevista" : "entrevistas"}`} />
         )}
         {datos && admisiones > 0 && ["Empleados", "Clases"].includes(pantalla) && (
-          <AvisoDorado boton="Ver admisiones" ir={() => { if (puedeSalir()) ir("Admisiones"); }} largo={`Tienes ${admisiones} ${admisiones === 1 ? "solicitud de admisión nueva" : "solicitudes de admisión nuevas"}`} corto={`Tienes ${admisiones} ${admisiones === 1 ? "admisión nueva" : "admisiones nuevas"}`} />
+          <AvisoDorado boton="Ver admisiones" ir={() => atender("Admisiones")} largo={`Tienes ${admisiones} ${admisiones === 1 ? "solicitud de admisión nueva" : "solicitudes de admisión nuevas"}`} corto={`Tienes ${admisiones} ${admisiones === 1 ? "admisión nueva" : "admisiones nuevas"}`} />
         )}
-        {datos && pantalla === "Admisiones" && <Admisiones cambio={refrescarAvisos} irClases={() => ir("Clases")} irCobros={(id) => { ir("Cobros"); setACobrar(id); }} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
-        {datos && pantalla === "Empleados" && <Empleados datos={datos} avisos={avisos} cambio={refrescarClases} irSolicitudes={() => ir("Solicitudes")} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
-        {datos && pantalla === "Solicitudes" && <Solicitudes datos={datos} cambio={refrescarAvisos} irEmpleados={() => ir("Empleados")} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
+        {datos && pantalla === "Admisiones" && <Admisiones key={aviso.vez} atender={aviso.que} cambio={refrescarAvisos} irClases={() => ir("Clases")} irCobros={(id) => { ir("Cobros"); setACobrar(id); }} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
+        {datos && pantalla === "Empleados" && <Empleados datos={datos} avisos={avisos} cambio={refrescarClases} irSolicitudes={() => atender("Solicitudes", "new")} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
+        {datos && pantalla === "Solicitudes" && <Solicitudes key={aviso.vez} atender={aviso.que} datos={datos} cambio={refrescarAvisos} irEmpleados={() => ir("Empleados")} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Expedientes" && <Expedientes irCobros={(id) => { ir("Cobros"); setACobrar(id); }} irReportes={() => ir("Reportes")} cambio={refrescarClases} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Progreso curricular" && <Progreso esAdmin={esAdmin} clases={datos.classes} />}
         {datos && pantalla === "Mis estudiantes" && <MisEstudiantes setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Cobros" && <Cobros estudiante={aCobrar} />}
         {datos && pantalla === "Clases" && <Clases cambio={refrescarClases} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
-        {datos && pantalla === "Entrevistas" && <Entrevistas cambio={refrescarAvisos} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
+        {datos && pantalla === "Entrevistas" && <Entrevistas key={aviso.vez} atender={aviso.que} cambio={refrescarAvisos} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir} />}
         {datos && pantalla === "Calendario" && <Calendario datos={datos} setSinGuardar={setSinGuardar} />}
       </main>
     </>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Foto from "@/components/Foto";
 import Guardando from "@/components/Guardando";
 import { Campos, Datos, datosDe, ESTUDIOS, Evidencias, Experiencia, NoCargo, Pestanas, Texto, useEnvio } from "@/components/Piezas";
@@ -10,7 +10,7 @@ import { citarEntrevista, cuando, diaYHora, enviarOpinion, partesDe, verEntrevis
 // Lo que ve quien hace la segunda entrevista: solo las personas que le refirieron.
 const PARTES = [{ valor: "estudios", texto: "Preparación" }, { valor: "antes", texto: "Experiencia" }, { valor: "docs", texto: "Evidencias" }];
 
-export default function Entrevistas({ cambio, setSinGuardar, puedeSalir }: { cambio: () => void; setSinGuardar: (v: boolean) => void; puedeSalir: () => boolean }) {
+export default function Entrevistas({ atender, cambio, setSinGuardar, puedeSalir }: { atender?: string; cambio: () => void; setSinGuardar: (v: boolean) => void; puedeSalir: () => boolean }) {
   const [lista, setLista] = useState<Revision[] | null>(null);
   const [errorCarga, setErrorCarga] = useState("");
   const [grupo, setGrupo] = useState("pendientes");
@@ -34,6 +34,14 @@ export default function Entrevistas({ cambio, setSinGuardar, puedeSalir }: { cam
     setId(x.id); setHecha(false); setVoto(""); setMensaje(""); setError(""); setParte("estudios");
     setV({ ...partesDe(x.review_at), enlace: x.review_link ?? "", gusto: "", mejorar: "" });
   }
+  const llego = useRef(false);
+  useEffect(() => {
+    if (!lista || llego.current) return;
+    llego.current = true;
+    const suyas = lista.filter((x) => x.pending);
+    if (atender && suyas.length === 1) abrir(suyas[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lista]);
   function opinar() {
     if (!r) return;
     if (!hecha) return setError("Marca que ya hiciste la entrevista.");
