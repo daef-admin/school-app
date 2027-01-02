@@ -40,13 +40,13 @@ const PANTALLAS: Record<string, { titulo: string; texto: string }> = {
 // El menú de la administración va por grupos: arriba los grupos y debajo lo que tiene cada uno.
 // Una pantalla nueva solo se añade a su grupo.
 const GRUPOS: Grupo[] = [
-  { nombre: "Estudiantes", texto: "Desde que solicitan hasta que terminan", pantallas: ["Expedientes", "Admisiones"] },
-  { nombre: "Pedagogía", texto: "Las clases y lo que pasa en ellas", pantallas: ["Clases", "Asistencia", "Progreso curricular", "Reportes"] },
-  { nombre: "Recursos Humanos", texto: "El equipo y quienes quieren entrar", pantallas: ["Empleados", "Solicitudes"] },
-  { nombre: "Administración", texto: "El dinero y el calendario", pantallas: ["Cobros", "Calendario"] },
+  { nombre: "Estudiantes", texto: "De la solicitud a la meta", foto: "estudiantes", pantallas: ["Expedientes", "Admisiones"] },
+  { nombre: "Pedagogía", texto: "La vida en el aula", foto: "pedagogia", pantallas: ["Clases", "Asistencia", "Progreso curricular", "Reportes"] },
+  { nombre: "Recursos Humanos", texto: "Nuestro equipo", foto: "recursos-humanos", pantallas: ["Empleados", "Solicitudes"] },
+  { nombre: "Administración", texto: "Finanzas y calendario", foto: "administracion", pantallas: ["Cobros", "Calendario"] },
 ];
 // Un maestro tiene pocas pantallas: las ve todas en una sola barra.
-const DE_MAESTRO: Grupo = { nombre: "Mi trabajo", texto: "Lo que usas en tus clases", pantallas: ["Asistencia", "Progreso curricular", "Mis estudiantes", "Reportes", "Calendario"] };
+const DE_MAESTRO: Grupo = { nombre: "Mi trabajo", texto: "Lo que usas en tus clases", foto: "pedagogia", pantallas: ["Asistencia", "Progreso curricular", "Mis estudiantes", "Reportes", "Calendario"] };
 
 export default function Sistema() {
   const [datos, setDatos] = useState<MisClases | null>(null);
@@ -145,7 +145,7 @@ export default function Sistema() {
           </div>
         )}
         {!datos && !error && <p role="status" className="cargando">Cargando…</p>}
-        {datos && pantalla === "Inicio" && <Inicio nombre={persona?.name ?? ""} grupos={grupos} pantallas={PANTALLAS} avisos={avisos} ir={pasar} atender={atender} />}
+        {datos && pantalla === "Inicio" && <Inicio nombre={persona?.name ?? ""} grupos={grupos} avisos={avisos} ir={pasar} atender={atender} />}
         {datos && pantalla === "Asistencia" && <Asistencia datos={datos} sinGuardar={sinGuardar} setSinGuardar={setSinGuardar} puedeSalir={puedeSalir}
           verReporte={(clase, fecha) => { setInicio({ clase, fecha }); setPantalla("Reportes"); }} />}
         {datos && pantalla === "Reportes" && <Reportes datos={datos} inicio={inicio} />}
