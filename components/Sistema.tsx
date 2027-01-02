@@ -16,6 +16,7 @@ import Progreso from "@/components/Progreso";
 import { AvisoDorado } from "@/components/Piezas";
 import Reportes, { type Inicio as Desde } from "@/components/Reportes";
 import Solicitudes from "@/components/Solicitudes";
+import { temaDe } from "@/lib/handbook";
 import { explicar, misClases, type MisClases } from "@/lib/asistencia";
 import { olvidarFotos } from "@/lib/fotos";
 import { verAvisos, type Avisos } from "@/lib/personal";
@@ -132,6 +133,7 @@ export default function Sistema() {
         {grupos.length > 0 && pastilla("Inicio", pantalla === "Inicio", 0, () => pasar("Inicio"))}
         {esAdmin ? grupos.map((g) => pastilla(g.nombre, g === grupo, g.pantallas.reduce((s, p) => s + (cuantos[p] ?? 0), 0), () => { const con = g.pantallas.find((p) => cuantos[p]); if (con) atender(con); else if (g !== grupo) pasar(g.pantallas[0]); }))
           : (grupos[0]?.pantallas ?? entrevistas).map((p) => pastilla(p, p === pantalla, cuantos[p] ?? 0, () => tocar(p)))}
+        <a className="pill ayuda" href={`/handbook#${temaDe(pantalla)}`} target="handbook">Handbook</a>
         <button className="pill salir" onClick={() => { if (puedeSalir()) void supabase?.auth.signOut(); }}>Salir</button>
       </nav>
       {esAdmin && grupo && <nav className="menu submenu" aria-label={grupo.nombre}>{grupo.pantallas.map((p) => pastilla(p, p === pantalla, cuantos[p] ?? 0, () => tocar(p)))}</nav>}
